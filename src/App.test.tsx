@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { AppRoutes } from "./App";
 import { JournalProvider } from "./contexts/JournalContext";
@@ -32,8 +32,118 @@ const entry: JournalEntry = {
 beforeEach(() => {
   window.localStorage.clear();
 });
+afterEach(cleanup);
 
 describe("Hush journal flows", () => {
+  it("opens the campus feed with the temporary demo account", async () => {
+    const user = userEvent.setup();
+    renderApp("/");
+
+    await user.click(await screen.findByRole("link", { name: /continue with demo account/i }));
+
+    expect(await screen.findByRole("heading", { name: "Campus conversations" })).toBeInTheDocument();
+  });
+  it("shows a campus feed with working filters and reactions", async () => {
+    const user = userEvent.setup();
+    renderApp("/app");
+
+    expect(await screen.findByRole("heading", { name: "Campus conversations" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Does anyone else feel completely lost in final year?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Questions" }));
+    expect(screen.getByRole("heading", { name: "Can I get a decent internship with no previous experience?" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Does anyone else feel completely lost in final year?" })).not.toBeInTheDocument();
+
+    const likeButton = screen.getByRole("button", { name: "Like · 92" });
+    await user.click(likeButton);
+    expect(likeButton).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Show comments · 1" }));
+    await user.type(screen.getByRole("textbox", { name: "Write a comment" }), "Thanks for sharing this.");
+    await user.click(screen.getByRole("button", { name: "Reply" }));
+    expect(await screen.findByText("Thanks for sharing this.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hide comments · 2" })).toBeInTheDocument();
+  });
+
+  it("navigates to rooms and supports joining and leaving a room", async () => {
+    const user = userEvent.setup();
+    renderApp("/app");
+    await screen.findByRole("heading", { name: "Campus conversations" });
+    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    await user.click(navigation.getByRole("link", { name: "Room" }));
+
+    expect(await screen.findByRole("heading", { name: "Room" })).toBeInTheDocument();
+    const joinButton = screen.getAllByRole("button", { name: "Join room" })[0];
+    await user.click(joinButton);
+    expect(screen.getAllByRole("button", { name: "Joined" })[0]).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "View Study, softly details" }));
+    expect(await screen.findByRole("heading", { name: "Study, softly" })).toBeInTheDocument();
+    expect(screen.getByText(/does not connect to a live community/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Leave room/i }));
+    expect(screen.getByRole("button", { name: "Join room" })).toBeInTheDocument();
+  });
+
+  it("searches sample content and saves a reel to the profile", async () => {
+    const user = userEvent.setup();
+    renderApp("/app");
+    await screen.findByRole("heading", { name: "Campus conversations" });
+    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    await user.click(navigation.getByRole("link", { name: "Search" }));
+    const search = await screen.findByRole("searchbox", { name: "Search people, rooms and conversations" });
+    await user.type(search, "internship");
+    expect(await screen.findByText(/decent internship with no previous experience/i)).toBeInTheDocument();
+
+    await user.click(navigation.getByRole("link", { name: "Reels" }));
+    await user.click(await screen.findByRole("button", { name: "Save" }));
+    await user.click(navigation.getByRole("link", { name: "Profile" }));
+    await user.click(await screen.findByRole("button", { name: /Saved/ }));
+    expect(await screen.findByText("Orbit Fox · Reel preview")).toBeInTheDocument();
+  });
+
+  it("changes appearance from the mode menu and persists the selection", async () => {
+    const user = userEvent.setup();
+    renderApp("/app");
+    await screen.findByRole("heading", { name: "Campus conversations" });
+    await user.click(screen.getByRole("button", { name: "Mode" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Light" }));
+
+    expect(document.querySelector(".hush-app")).toHaveAttribute("data-mode", "light");
+    expect(window.localStorage.getItem("hush:appearance")).toBe("light");
+  });
+
+  it("opens Inbox from the header and sends a local message", async () => {
+    const user = userEvent.setup();
+    renderApp("/app");
+    await screen.findByRole("heading", { name: "Campus conversations" });
+    await user.click(screen.getByRole("link", { name: "Open Inbox" }));
+
+    expect(await screen.findByRole("heading", { name: "Inbox" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Quiet Sunflower/ }));
+    expect(await screen.findAllByText("Thank you for making space for this.")).toHaveLength(2);
+    expect(screen.queryByText("Unread")).not.toBeInTheDocument();
+
+    await user.type(screen.getByRole("textbox", { name: "Write a message" }), "I appreciate the kind note.");
+    await user.click(screen.getByRole("button", { name: "Send message" }));
+    expect(await screen.findAllByText("I appreciate the kind note.")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: /Quiet Sunflower.*I appreciate the kind note/i })).toBeInTheDocument();
+  });
+
+  it("keeps message requests separate until accepted and supports composing", async () => {
+    const user = userEvent.setup();
+    renderApp("/app");
+    await screen.findByRole("heading", { name: "Campus conversations" });
+    await user.click(screen.getByRole("link", { name: "Open Inbox" }));
+    await user.click(screen.getByRole("button", { name: "Requests" }));
+    await user.click(screen.getByRole("button", { name: /Maple Kite/ }));
+    expect(await screen.findByText("Message request")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Accept/ }));
+    expect(await screen.findByRole("textbox", { name: "Write a message" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Back to inbox list" }));
+    await user.click(screen.getByRole("button", { name: "Compose message" }));
+    const dialog = screen.getByRole("dialog", { name: /Compose/ });
+    await user.click(within(dialog).getByRole("button", { name: /Orbit Fox/ }));
+    expect(await screen.findByText("A quiet hello is a good place to start.")).toBeInTheDocument();
+  });
+
   it("creates an entry and opens the saved reflection", async () => {
     const user = userEvent.setup();
     renderApp("/app/journal/new");
@@ -98,7 +208,8 @@ describe("Hush journal flows", () => {
     await user.click(await screen.findByRole("button", { name: "Good" }));
     expect(await screen.findByText(/checked in as good today/i)).toBeInTheDocument();
 
-    await user.click(screen.getAllByRole("link", { name: "Settings" })[0]);
+    await user.click(screen.getByRole("link", { name: "Profile" }));
+    await user.click(screen.getByRole("link", { name: /Journal & settings/i }));
     await user.type(await screen.findByLabelText("What should we call you?"), "Rin");
     await user.selectOptions(screen.getByLabelText("Appearance"), "dim");
     await user.click(screen.getByRole("button", { name: "Save preferences" }));

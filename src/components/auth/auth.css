@@ -273,6 +273,18 @@
   background: #1b1b1b;
 }
 
+.demo-login {
+  text-decoration: none;
+}
+
+.demo-login-note {
+  margin: -4px 0 0;
+  color: #777772;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .privacy-note {
   display: flex;
   align-items: center;
@@ -462,6 +474,12 @@
 
 .completion-screen {
   padding-top: 13px;
+}
+
+.completion-action {
+  margin-top: 23px;
+  color: #111;
+  text-decoration: none;
 }
 
 .completion-icon {

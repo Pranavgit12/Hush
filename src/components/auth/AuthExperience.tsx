@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowUpRight, ArrowRight, Apple } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Link } from "react-router-dom";
 import "./auth.css";
 
 type AuthStep = "welcome" | "phone" | "otp" | "complete";
@@ -221,6 +222,10 @@ function WelcomeScreen({ onPhone }: { onPhone: () => void }) {
       <p className="card-subtitle">Speak freely. Connect anonymously.</p>
       <div className="auth-actions">
         <PrimaryButton onClick={onPhone}>Continue with Phone <ArrowRight size={17} aria-hidden="true" /></PrimaryButton>
+        <Link className="auth-social demo-login" to="/app">
+          Continue with demo account <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+        <p className="demo-login-note">Temporary demo access. Your journal stays in this browser.</p>
         {appleAuthUrl && (
           <SocialLoginButton onClick={() => window.location.assign(appleAuthUrl)}>
             <Apple size={18} fill="currentColor" aria-hidden="true" /> Continue with Apple
@@ -374,6 +379,7 @@ function CompletionScreen({ phone }: { phone: string }) {
       <div className="card-kicker"><span /> NUMBER VERIFIED</div>
       <h2>You’re in.</h2>
       <p className="card-subtitle">Your number {phone} is verified. Next up: finding your campus community.</p>
+      <Link className="auth-primary completion-action" to="/app">Explore campus <ArrowRight size={17} aria-hidden="true" /></Link>
       <p className="completion-note">Your anonymous identity is yours to shape.</p>
     </div>
   );
