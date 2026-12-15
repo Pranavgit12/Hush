@@ -1,24 +1,60 @@
-import { BookOpen, CalendarDays, Settings, PenLine } from "lucide-react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Clapperboard, House, Mail, Moon, Search, Sun, UsersRound, UserRound, Monitor, Check } from "lucide-react";
+import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { useJournal } from "../hooks/useJournal";
 import { Brand } from "./Brand";
-import { DemoDisclosure, JournalStatus, LoadingState } from "./Ui";
+import { JournalStatus, LoadingState } from "./Ui";
+
+type Appearance = "dark" | "light" | "system";
+const appearanceStorageKey = "hush:appearance";
 
 const navigation = [
-  { to: "/app", label: "Today", icon: CalendarDays, end: true },
-  { to: "/app/journal", label: "My journal", icon: BookOpen, end: false },
-  { to: "/app/settings", label: "Settings", icon: Settings, end: false },
+  { to: "/app", label: "Home", icon: House, end: true },
+  { to: "/app/room", label: "Room", icon: UsersRound, end: false },
+  { to: "/app/search", label: "Search", icon: Search, end: false },
+  { to: "/app/reels", label: "Reels", icon: Clapperboard, end: false },
+  { to: "/app/profile", label: "Profile", icon: UserRound, end: false },
 ];
 
 export function AppShell() {
   const { data, loading } = useJournal();
-  const location = useLocation();
+  const [appearance, setAppearance] = useState<Appearance>(readAppearance);
+  const [modeOpen, setModeOpen] = useState(false);
+  const modeRef = useRef<HTMLDivElement>(null);
+  const modeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(appearanceStorageKey, appearance);
+    } catch {
+      // The selected mode remains active for this session if storage is unavailable.
+    }
+  }, [appearance]);
+
+  useEffect(() => {
+    if (!modeOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !modeRef.current?.contains(event.target)) setModeOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setModeOpen(false);
+        modeButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [modeOpen]);
 
   if (loading) return <LoadingState />;
   if (!data) {
     return (
       <main className="load-error">
-        <span className="brand-mark" aria-hidden="true">h</span>
+        <span className="brand error-wordmark">hush</span>
         <h1 className="serif">We couldn’t open your journal</h1>
         <p>Your saved browser data has not been changed. Try again, or check whether this browser allows local storage.</p>
         <button className="button" type="button" onClick={() => window.location.reload()}>Try again</button>
@@ -27,46 +63,65 @@ export function AppShell() {
   }
 
   const name = data.profile.name.trim();
-  const activePage = location.pathname.startsWith("/app/settings") ? "settings" : location.pathname.includes("/journal") ? "journal" : "today";
-
   return (
-    <div className="app-shell">
-      <aside className="sidebar" aria-label="Main navigation">
+    <div className="hush-app" data-mode={appearance}>
+      <header className="hush-header">
+        <span className="header-side-note">A quieter kind of social</span>
         <Brand />
-        <p className="nav-label">Your space</p>
-        <nav aria-label="Your pages"><Navigation /></nav>
-        <div className="sidebar-bottom">
-          <DemoDisclosure compact />
-          <div className="user-row">
-            <span className="avatar" aria-hidden="true">{name ? name.charAt(0).toUpperCase() : "Y"}</span>
-            <span><strong>{name || "Your journal"}</strong><small>Personal space</small></span>
+        <div className="header-actions">
+          <NavLink aria-label="Open Inbox" className={({ isActive }) => `header-inbox glass-control${isActive ? " active" : ""}`} title="Inbox" to="/app/inbox">
+            <Mail size={17} strokeWidth={1.8} aria-hidden="true" />
+          </NavLink>
+          <div className="mode-control" ref={modeRef}>
+            <button
+              aria-expanded={modeOpen}
+              aria-haspopup="menu"
+              className="mode-trigger glass-control"
+              onClick={() => setModeOpen((open) => !open)}
+              ref={modeButtonRef}
+              type="button"
+            >
+              {appearance === "light" ? <Sun size={16} aria-hidden="true" /> : appearance === "system" ? <Monitor size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+              <span>Mode</span>
+            </button>
+            {modeOpen && (
+              <div className="mode-menu glass-panel" role="menu" aria-label="Appearance mode">
+                {([
+                  { id: "dark", label: "Dark", icon: Moon },
+                  { id: "light", label: "Light", icon: Sun },
+                  { id: "system", label: "System", icon: Monitor },
+                ] as const).map(({ id, label, icon: Icon }) => (
+                  <button
+                    aria-checked={appearance === id}
+                    className="mode-option"
+                    key={id}
+                    onClick={() => { setAppearance(id); setModeOpen(false); }}
+                    role="menuitemradio"
+                    type="button"
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{label}</span>
+                    {appearance === id && <Check size={15} aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      </aside>
-
-      <div className="workspace">
-        <header className="topbar">
-          <Brand />
-          <span className="topbar-date">{new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date())}</span>
-          <div className="topbar-actions">
-            {name && <span className="topbar-greeting">Hello, {name}</span>}
-            <NavLink className="button button-small" to="/app/journal/new"><PenLine size={17} aria-hidden="true" />Write an entry</NavLink>
-          </div>
-        </header>
-        <main className="page">
-          <JournalStatus />
-          {loading ? <LoadingState /> : <Outlet />}
-        </main>
-      </div>
-      <nav className="mobile-nav" aria-label="Main navigation">
-        <Navigation activePage={activePage} />
-        <NavLink className="mobile-create" to="/app/journal/new" aria-label="Write an entry"><PenLine size={21} /></NavLink>
+      </header>
+      <main className="hush-content">
+        <JournalStatus />
+        <Outlet />
+      </main>
+      <nav className="floating-nav glass-panel" aria-label="Main navigation">
+        <Navigation />
       </nav>
+      {name && <span className="visually-hidden" aria-live="polite">Signed in as {name}</span>}
     </div>
   );
 }
 
-function Navigation({ activePage }: { activePage?: string }) {
+function Navigation() {
   return (
     <div className="nav-list">
       {navigation.map(({ to, label, icon: Icon, end }) => (
@@ -75,11 +130,21 @@ function Navigation({ activePage }: { activePage?: string }) {
           to={to}
           end={end}
           key={to}
-          aria-current={activePage ? (activePage === label.toLowerCase().replace("my ", "") ? "page" : undefined) : undefined}
         >
-          <Icon size={19} aria-hidden="true" />{label}
+          <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+          <span>{label}</span>
         </NavLink>
       ))}
     </div>
   );
+}
+
+function readAppearance(): Appearance {
+  try {
+    const saved = window.localStorage.getItem(appearanceStorageKey);
+    if (saved === "dark" || saved === "light" || saved === "system") return saved;
+  } catch {
+    return "dark";
+  }
+  return "dark";
 }

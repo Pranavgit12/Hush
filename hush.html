@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUSH | Anonymous Student Network</title>
+  <meta name="description" content="HUSH frontend prototype for an anonymity-first college social network." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef1f7;
+      --surface-3: #e2e6ef;
+      --text: #12141c;
+      --soft: #4c5163;
+      --muted: #7d8498;
+      --line: #e2e6f0;
+      --brand: #6557ff;
+      --brand-2: #21bac3;
+      --brand-3: #ee5b8d;
+      --brand-soft: #eeecff;
+      --green: #19a96b;
+      --green-soft: #e8f8f0;
+      --orange: #ec8b2f;
+      --orange-soft: #fff3e4;
+      --pink-soft: #fff0f6;
+      --danger: #dd4962;
+      --shadow: 0 20px 60px rgba(19, 24, 45, .09);
+      --shadow-soft: 0 10px 30px rgba(19, 24, 45, .06);
+      --radius: 24px;
+      --side: 260px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1118;
+      --surface: #171a23;
+      --surface-2: #202431;
+      --surface-3: #2a3040;
+      --text: #f7f8fb;
+      --soft: #ccd1df;
+      --muted: #969dad;
+      --line: #2b3141;
+      --brand: #8b82ff;
+      --brand-2: #32cfd7;
+      --brand-3: #ff79a6;
+      --brand-soft: #292642;
+      --green-soft: #173127;
+      --orange-soft: #38291d;
+      --pink-soft: #3b202c;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .38);
+      --shadow-soft: 0 14px 36px rgba(0, 0, 0, .22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 360px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 82% -6%, rgba(101, 87, 255, .12), transparent 34rem),
+        radial-gradient(circle at 3% 15%, rgba(33, 186, 195, .08), transparent 28rem),
+        var(--bg);
+      font-family: Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { border: 0; cursor: pointer; }
+    input, textarea, select { border: 0; outline: 0; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(101, 87, 255, .28);
+      outline-offset: 2px;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: 0 0 auto;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: var(--side) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      height: 100vh;
+      flex-direction: column;
+      padding: 22px 16px;
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 10px 22px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 15px;
+      color: #fff;
+      background: linear-gradient(145deg, var(--brand), #4e45dc 56%, var(--brand-2));
+      box-shadow: 0 12px 26px rgba(101, 87, 255, .28);
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 800;
+    }
+
+    .brand-name {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+
+    .prototype-tag {
+      margin-left: auto;
+      padding: 4px 7px;
+      border-radius: 999px;
+      color: var(--brand);
+      background: var(--brand-soft);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .nav-label {
+      padding: 12px 12px 7px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      display: grid;
+      gap: 5px;
+    }
+
+    .nav-btn {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      color: var(--soft);
+      background: transparent;
+      text-align: left;
+      font-weight: 700;
+      transition: .2s ease;
+    }
+
+    .nav-btn:hover { color: var(--text); background: var(--surface-2); transform: translateX(2px); }
+    .nav-btn.active { color: var(--brand); background: var(--brand-soft); }
+
+    .nav-count {
+      margin-left: auto;
+      min-width: 23px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--brand);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .alias-card {
+      margin-top: auto;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(33, 186, 195, .16), transparent 45%),
+        var(--surface-2);
+    }
+
+    .alias-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(145deg, var(--brand), var(--brand-2));
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .alias-row strong { display: block; font-size: 13px; }
+    .alias-row small { color: var(--muted); font-size: 11px; }
+
+    .privacy-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 13px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .privacy-line::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(25, 169, 107, .13);
+      content: "";
+    }
+
+    .main { min-width: 0; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      height: 72px;
+      align-items: center;
+      gap: 13px;
+      padding: 0 30px;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(18px);
+    }
+
+    .mobile-brand { display: none; }
+
+    .campus-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(25, 169, 107, .14);
+    }
+
+    .search {
+      display: flex;
+      width: min(460px, 42vw);
+      align-items: center;
+      gap: 9px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .search input {
+      width: 100%;
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      position: relative;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--soft);
+      background: var(--surface);
+      transition: .2s ease;
+    }
+
+    .icon-btn:hover { color: var(--brand); background: var(--brand-soft); transform: translateY(-1px); }
+
+    .unread-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--brand-3);
+    }
+
+    .btn {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .btn.primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand), #7d73ff);
+      box-shadow: 0 12px 24px rgba(101, 87, 255, .24);
+    }
+
+    .btn.primary:hover { transform: translateY(-1px); box-shadow: 0 16px 32px rgba(101, 87, 255, .32); }
+    .btn.secondary { color: var(--brand); background: var(--brand-soft); }
+    .btn.ghost { border: 1px solid var(--line); color: var(--soft); background: var(--surface); }
+    .btn.danger { color: #fff; background: var(--danger); }
+    .btn.small { min-height: 34px; padding: 7px 12px; border-radius: 11px; font-size: 12px; }
+
+    .view {
+      display: none;
+      width: min(1220px, 100%);
+      margin: 0 auto;
+      padding: 28px 30px 108px;
+      animation: viewIn .22s ease;
+    }
+
+    .view.active { display: block; }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: "Space Grotesk", sans-serif; letter-spacing: -.04em; }
+    h1 { margin-bottom: 8px; font-size: clamp(28px, 4vw, 42px); line-height: 1.08; }
+    h2 { margin-bottom: 8px; font-size: 22px; }
+    h3 { margin-bottom: 6px; font-size: 16px; }
+    p { color: var(--soft); line-height: 1.65; }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .page-head p { margin-bottom: 0; font-size: 14px; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--brand);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand);
+      content: "";
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .stack { display: grid; gap: 16px; }
+    .rail { position: sticky; top: 96px; display: grid; gap: 16px; }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      padding: 28px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 84% 5%, rgba(255,255,255,.2), transparent 34%),
+        linear-gradient(126deg, #29235f, #5c50ea 58%, #19b6c0);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card::after {
+      position: absolute;
+      right: -56px;
+      bottom: -80px;
+      width: 220px;
+      height: 220px;
+      border: 34px solid rgba(255,255,255,.09);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .hero-card h1 { max-width: 660px; color: #fff; }
+    .hero-card p { max-width: 620px; color: rgba(255,255,255,.76); font-size: 14px; }
+    .hero-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    .glass-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 13px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 13px;
+      color: #fff;
+      background: rgba(255,255,255,.13);
+      font-size: 13px;
+      font-weight: 800;
+      backdrop-filter: blur(12px);
+    }
+
+    .glass-btn:hover { background: rgba(255,255,255,.22); }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .feature-tile {
+      min-height: 138px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      text-align: left;
+      transition: .2s ease;
+    }
+
+    .feature-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); border-color: color-mix(in srgb, var(--brand) 36%, var(--line)); }
+
+    .feature-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 12px;
+      place-items: center;
+      border-radius: 14px;
+      color: var(--tile, var(--brand));
+      background: var(--tile-bg, var(--brand-soft));
+    }
+
+    .feature-tile strong { display: block; margin-bottom: 6px; font-size: 13px; }
+    .feature-tile span { color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 6px 0 14px;
+    }
+
+    .section-row h2, .section-row h3 { margin: 0; }
+
+    .text-btn {
+      color: var(--brand);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .composer-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .composer-trigger {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      background: var(--surface-2);
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 11px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tab.active { color: var(--brand); background: var(--brand-soft); }
+
+    .post {
+      padding: 20px;
+    }
+
+    .post-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      position: relative;
+    }
+
+    .post-author { min-width: 0; flex: 1; }
+    .post-author strong { display: block; font-size: 13px; }
+    .meta { color: var(--muted); font-size: 11px; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .badge.anon { color: var(--brand); background: var(--brand-soft); }
+    .badge.safe { color: var(--green); background: var(--green-soft); }
+    .badge.hot { color: var(--orange); background: var(--orange-soft); }
+    .badge.pink { color: var(--brand-3); background: var(--pink-soft); }
+
+    .post-title-btn {
+      margin: 15px 0 7px 52px;
+      padding: 0;
+      color: var(--text);
+      background: transparent;
+      text-align: left;
+    }
+
+    .post-title-btn h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .post-title-btn:hover h2 { color: var(--brand); }
+
+    .post-body {
+      margin: 0 0 16px 52px;
+      color: var(--soft);
+      font-size: 14px;
+      line-height: 1.72;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--surface-2);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 52px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .action:hover { color: var(--text); background: var(--surface-2); }
+    .action.active { color: var(--brand); background: var(--brand-soft); }
+    .action.liked { color: var(--brand-3); background: var(--pink-soft); }
+
+    .poll-box {
+      display: grid;
+      gap: 9px;
+      margin: 15px 0 16px 52px;
+    }
+
+    .poll-option {
+      position: relative;
+      display: flex;
+      min-height: 43px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      text-align: left;
+    }
+
+    .poll-option::before {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--w, 0%);
+      background: color-mix(in srgb, var(--brand-soft) 88%, transparent);
+      transition: width .35s ease;
+      content: "";
+    }
+
+    .poll-option span {
+      position: relative;
+      z-index: 1;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .poll-option.voted { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+    .poll-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+
+    .rail-card { padding: 18px; }
+
+    .trend-list, .mini-list { display: grid; gap: 2px; }
+
+    .trend-item, .mini-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .trend-item:last-child, .mini-item:last-child { border-bottom: 0; }
+
+    .rank { color: var(--muted); font-size: 12px; font-weight: 900; }
+    .trend-item strong, .mini-item strong { display: block; font-size: 12px; }
+    .trend-item small, .mini-item small { color: var(--muted); font-size: 10px; }
+    .growth { color: var(--green); font-size: 11px; font-weight: 900; }
+
+    .privacy-card {
+      padding: 18px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(33,186,195,.16), transparent 43%),
+        var(--surface);
+    }
+
+    .privacy-card p { margin: 8px 0 14px; font-size: 12px; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .community-card, .room-card, .explore-card {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+    }
+
+    .accent {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: var(--accent, var(--brand));
+    }
+
+    .circle-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      margin-bottom: 14px;
+      place-items: center;
+      border-radius: 16px;
+      color: var(--accent, var(--brand));
+      background: color-mix(in srgb, var(--accent, var(--brand)) 12%, var(--surface));
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 900;
+    }
+
+    .community-card p, .room-card p, .explore-card p {
+      min-height: 44px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stats-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .room-hero {
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap: 26px;
+      align-items: center;
+      overflow: hidden;
+      margin-bottom: 22px;
+      padding: 30px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 85% 18%, rgba(33,186,195,.3), transparent 29%),
+        linear-gradient(130deg, #17162f, #4e46c9 60%, #149aa3);
+    }
+
+    .room-hero p { color: rgba(255,255,255,.75); }
+
+    .speaker-art {
+      position: relative;
+      min-height: 240px;
+    }
+
+    .speaker-bubble {
+      position: absolute;
+      display: grid;
+      width: 78px;
+      height: 78px;
+      place-items: center;
+      border: 4px solid rgba(255,255,255,.2);
+      border-radius: 28px;
+      color: #fff;
+      background: linear-gradient(145deg, #ef5c92, #7164f4);
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 900;
+      box-shadow: 0 18px 50px rgba(0,0,0,.22);
+    }
+
+    .speaker-bubble:nth-child(1) { top: 14px; left: 40%; }
+    .speaker-bubble:nth-child(2) { bottom: 18px; left: 8%; background: linear-gradient(145deg, #21bac3, #4973ee); }
+    .speaker-bubble:nth-child(3) { right: 7%; bottom: 38px; background: linear-gradient(145deg, #ec8b2f, #ee5b8d); }
+
+    .speaker-bubble::after {
+      position: absolute;
+      right: -5px;
+      bottom: -5px;
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border: 3px solid #333096;
+      border-radius: 50%;
+      background: var(--green);
+      content: "";
+    }
+
+    .qa-layout, .pulse-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .question-card, .pulse-card { padding: 20px; }
+    .question-card h2, .pulse-card h2 { font-size: 20px; line-height: 1.34; overflow-wrap: anywhere; }
+    .question-card p { font-size: 13px; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .metric { padding: 18px; }
+    .metric strong { display: block; margin-bottom: 4px; font-family: "Space Grotesk", sans-serif; font-size: 27px; }
+    .metric span { color: var(--muted); font-size: 11px; font-weight: 800; }
+
+    .mood-list { display: grid; gap: 12px; margin-top: 14px; }
+    .mood-row { display: grid; grid-template-columns: 80px 1fr 38px; gap: 10px; align-items: center; font-size: 11px; font-weight: 800; }
+    .track { height: 9px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
+    .fill { width: var(--level); height: 100%; border-radius: inherit; background: var(--color, var(--brand)); }
+
+    .explore-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 15px 17px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+
+    .explore-search input { width: 100%; background: transparent; }
+
+    .explore-card.wide { grid-column: span 2; min-height: 190px; }
+
+    .profile-head {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 20px;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .profile-avatar {
+      display: grid;
+      width: 82px;
+      height: 82px;
+      place-items: center;
+      border-radius: 28px;
+      color: #fff;
+      background: linear-gradient(145deg, var(--brand), var(--brand-2));
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      box-shadow: 0 18px 42px rgba(101,87,255,.24);
+    }
+
+    .profile-head p { margin: 0; font-size: 13px; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .settings-card { padding: 20px; }
+
+    .setting {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .setting:last-child { border-bottom: 0; }
+    .setting-copy { flex: 1; }
+    .setting-copy strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .setting-copy small { color: var(--muted); font-size: 11px; line-height: 1.45; }
+
+    .switch {
+      position: relative;
+      width: 45px;
+      height: 25px;
+      flex: 0 0 auto;
+    }
+
+    .switch input { width: 0; height: 0; opacity: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface-3);
+      transition: .2s;
+    }
+
+    .slider::after {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,.24);
+      transition: .2s;
+      content: "";
+    }
+
+    .switch input:checked + .slider { background: var(--brand); }
+    .switch input:checked + .slider::after { transform: translateX(20px); }
+
+    .privacy-score {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 15px 0;
+      padding: 15px;
+      border-radius: 17px;
+      background: var(--green-soft);
+    }
+
+    .score-ring {
+      display: grid;
+      width: 64px;
+      height: 64px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--green) 0 88%, var(--surface-3) 88% 100%);
+      font-weight: 900;
+    }
+
+    .score-ring::before {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--green);
+      content: "88%";
+    }
+
+    .mobile-bottom { display: none; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(7, 9, 18, .54);
+      backdrop-filter: blur(9px);
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal {
+      width: min(640px, 100%);
+      max-height: 92vh;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head h2 { margin: 0; }
+
+    .close-btn {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 13px;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+
+    .modal-body { padding: 20px 22px 22px; }
+
+    .compose-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      padding: 14px 22px 0;
+    }
+
+    .compose-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 8px;
+      border-radius: 13px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .compose-tab.active { color: var(--brand); background: var(--brand-soft); }
+
+    .identity-preview {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 15px;
+      padding: 12px;
+      border-radius: 15px;
+      background: var(--green-soft);
+    }
+
+    .identity-preview strong { display: block; font-size: 12px; }
+    .identity-preview small { color: var(--muted); font-size: 11px; }
+
+    .field { margin-bottom: 13px; }
+    .field label { display: block; margin-bottom: 7px; color: var(--soft); font-size: 11px; font-weight: 900; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface-2);
+      font-size: 13px;
+    }
+
+    .field textarea { min-height: 112px; resize: vertical; line-height: 1.6; }
+    .hint { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .notice {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .error {
+      margin: 6px 0 0;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 120;
+      width: min(400px, 100%);
+      height: 100vh;
+      border-left: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transform: translateX(105%);
+      transition: transform .24s ease;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 119;
+      display: none;
+      background: rgba(7,9,18,.38);
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .drawer-body {
+      height: calc(100vh - 78px);
+      overflow: auto;
+      padding: 10px 20px 24px;
+    }
+
+    .drawer-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 11px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .drawer-item p { margin: 0 0 5px; font-size: 12px; }
+    .drawer-item time { color: var(--muted); font-size: 10px; }
+
+    .room-stage {
+      width: min(980px, 100%);
+      max-height: 94vh;
+      overflow: auto;
+      border-radius: 30px;
+      color: #fff;
+      background:
+        radial-gradient(circle at 86% 6%, rgba(33,186,195,.18), transparent 31%),
+        linear-gradient(145deg, #121321, #27234e);
+      box-shadow: var(--shadow);
+    }
+
+    .room-stage .modal-head {
+      border-color: rgba(255,255,255,.12);
+      background: transparent;
+    }
+
+    .room-stage p { color: rgba(255,255,255,.68); }
+
+    .stage-body { padding: 24px; }
+
+    .participant-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px 13px;
+    }
+
+    .participant { text-align: center; }
+
+    .participant .avatar {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 9px;
+      border: 3px solid rgba(255,255,255,.16);
+      border-radius: 22px;
+    }
+
+    .participant.speaking .avatar {
+      border-color: #31d989;
+      box-shadow: 0 0 0 5px rgba(49,217,137,.12);
+    }
+
+    .participant strong { display: block; font-size: 11px; }
+    .participant small { color: rgba(255,255,255,.54); font-size: 9px; }
+
+    .stage-controls {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 17px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      background: rgba(18,19,33,.9);
+      backdrop-filter: blur(16px);
+    }
+
+    .stage-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 45px;
+      padding: 10px 14px;
+      border-radius: 15px;
+      color: #fff;
+      background: rgba(255,255,255,.12);
+      font-weight: 800;
+    }
+
+    .stage-btn.active { background: var(--brand); }
+    .stage-btn.danger { background: var(--danger); }
+
+    .detail-title { margin-bottom: 8px; overflow-wrap: anywhere; }
+    .detail-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reply-list { display: grid; gap: 0; margin: 16px 0; border-top: 1px solid var(--line); }
+    .reply { padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .reply strong { display: block; font-size: 12px; }
+    .reply p { margin: 5px 0 0; font-size: 13px; white-space: pre-wrap; }
+    .empty { padding: 18px; border-radius: 18px; background: var(--surface-2); color: var(--muted); font-size: 13px; }
+
+    .toast-wrap {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 200;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toast {
+      display: flex;
+      max-width: 340px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      animation: toastIn .2s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1120px) {
+      .grid-main, .qa-layout, .pulse-layout { grid-template-columns: 1fr; }
+      .rail { position: static; grid-template-columns: repeat(3, 1fr); }
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .feature-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 850px) {
+      .shell { display: block; }
+      .sidebar { display: none; }
+      .topbar { height: 66px; padding: 0 16px; }
+      .mobile-brand { display: flex; align-items: center; gap: 8px; }
+      .mobile-brand .brand-mark { width: 36px; height: 36px; }
+      .mobile-brand .brand-name { display: none; }
+      .search { display: none; }
+      .campus-pill span:nth-child(2) { max-width: 116px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .top-actions { margin-left: auto; }
+      .top-actions .create-desktop { display: none; }
+      .view { padding: 22px 16px 96px; }
+      .mobile-bottom {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 60;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        min-height: 70px;
+        padding: 7px 8px max(7px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        backdrop-filter: blur(18px);
+      }
+      .mobile-nav {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        padding: 5px;
+        border-radius: 13px;
+        color: var(--muted);
+        background: transparent;
+        font-size: 9px;
+        font-weight: 800;
+      }
+      .mobile-nav.active { color: var(--brand); }
+      .mobile-create {
+        display: grid;
+        width: 46px;
+        height: 46px;
+        place-items: center;
+        margin: -17px auto 0;
+        border: 4px solid var(--surface);
+        border-radius: 17px;
+        color: #fff;
+        background: var(--brand);
+        box-shadow: 0 12px 25px rgba(101,87,255,.3);
+      }
+      .room-hero { grid-template-columns: 1fr; }
+      .speaker-art { display: none; }
+      .participant-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .page-head { align-items: flex-start; flex-direction: column; }
+      .page-head .btn { width: 100%; }
+      .hero-card { padding: 23px; }
+      .feature-row, .card-grid, .rail, .settings-grid, .qa-layout, .pulse-layout { grid-template-columns: 1fr; }
+      .feature-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric-grid { grid-template-columns: 1fr 1fr; }
+      .metric-grid .metric:last-child { grid-column: 1 / -1; }
+      .composer-card { flex-wrap: wrap; }
+      .composer-trigger { min-width: calc(100% - 54px); }
+      .post-title-btn, .post-body, .post-actions, .poll-box { margin-left: 0; }
+      .profile-head { grid-template-columns: auto 1fr; padding: 19px; }
+      .profile-head .btn { grid-column: 1 / -1; }
+      .profile-avatar { width: 64px; height: 64px; border-radius: 22px; font-size: 20px; }
+      .compose-tabs { grid-template-columns: repeat(4, minmax(66px, 1fr)); overflow-x: auto; }
+      .compose-tab span { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+      .participant-grid { grid-template-columns: repeat(3, 1fr); }
+      .toast-wrap { right: 12px; bottom: 84px; left: 12px; }
+      .toast { max-width: none; }
+      .explore-card.wide { grid-column: span 1; }
+    }
+  </style>
+<style id="hush-skin">
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap");
+:root{--bg:#f6f3ec;--surface:#fff;--surface-2:#f0ece3;--surface-3:#e4dfd3;--text:#16121f;--soft:#4a4560;--muted:#837d96;--line:rgba(22,18,31,.09);--brand:#5a45ee;--brand-2:#14b8a6;--brand-3:#e8508a;--brand-soft:rgba(90,69,238,.1);--green:#0f9d68;--green-soft:rgba(15,157,104,.1);--orange:#d97a1f;--orange-soft:rgba(217,122,31,.1);--pink-soft:rgba(232,80,138,.09);--shadow:0 30px 80px rgba(40,30,90,.14);--shadow-soft:0 1px 2px rgba(40,30,90,.05),0 14px 34px rgba(40,30,90,.07);--radius:22px;--serif:"Instrument Serif",Georgia,serif}
+[data-theme="dark"]{--bg:#0b0a12;--surface:#14121e;--surface-2:#1c1a2a;--surface-3:#282540;--text:#f4f1fb;--soft:#cbc6de;--muted:#8f8aa8;--line:rgba(255,255,255,.08);--brand:#a99bff;--brand-2:#5eead4;--brand-3:#ff8fb8;--brand-soft:rgba(169,155,255,.14);--green:#5eeaa8;--green-soft:rgba(94,234,168,.12);--orange:#ffb86b;--orange-soft:rgba(255,184,107,.12);--pink-soft:rgba(255,143,184,.12);--danger:#ff6b86;--shadow:0 30px 80px rgba(0,0,0,.5);--shadow-soft:0 1px 0 rgba(255,255,255,.04) inset,0 16px 40px rgba(0,0,0,.3)}
+body{background:radial-gradient(60rem 36rem at 92% -10%,color-mix(in srgb,var(--brand) 18%,transparent),transparent 70%),radial-gradient(46rem 30rem at -8% 14%,color-mix(in srgb,var(--brand-2) 11%,transparent),transparent 70%),var(--bg) fixed}
+::selection{background:color-mix(in srgb,var(--brand) 35%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent}
+h1,h2,h3{letter-spacing:-.03em}
+.hero-card h1,.page-head h1,.room-hero h1,.profile-head h1,.brand-name{font-family:var(--serif);font-weight:400;letter-spacing:-.015em}
+.hero-card h1,.page-head h1,.room-hero h1{font-size:clamp(36px,4.8vw,60px);line-height:1.02}
+.brand-name{font-size:24px}
+.sidebar,.topbar{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(22px) saturate(1.4)}
+.card{border-color:var(--line);box-shadow:var(--shadow-soft);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.post:hover,.community-card:hover,.room-card:hover,.explore-card:hover,.question-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--brand) 38%,var(--line))}
+.hero-card,.room-hero{background:radial-gradient(circle at 88% 0,rgba(94,234,212,.28),transparent 42%),radial-gradient(circle at 0 100%,rgba(255,143,184,.2),transparent 45%),linear-gradient(130deg,#140e33,#3a2cc0 62%,#1596a0)}
+.hero-card::after{border-color:rgba(255,255,255,.07)}
+.btn,.glass-btn,.tab,.nav-btn{transition:transform .2s ease,background .2s ease,color .2s ease,box-shadow .2s ease}
+.btn.primary{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 68%,#000));box-shadow:0 10px 26px color-mix(in srgb,var(--brand) 40%,transparent)}
+[data-theme="dark"] .btn.primary,[data-theme="dark"] .mobile-create{color:#0b0a12;background:linear-gradient(135deg,#d4ccff,#9b8bff)}
+[data-theme="dark"] .avatar,[data-theme="dark"] .brand-mark,[data-theme="dark"] .profile-avatar{color:#0b0a12}
+.brand-mark,.avatar,.profile-avatar{background:linear-gradient(145deg,var(--brand),var(--brand-2))}
+.nav-btn{border-radius:14px}.nav-btn.active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 30%,transparent)}
+.tabs{border-radius:999px;padding:4px}.tab{border-radius:999px}
+.badge{letter-spacing:.06em}
+.post-title-btn h2{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+.composer-trigger,.field input,.field textarea,.field select,.search,.explore-search{background:var(--surface-2);border-color:var(--line)}
+.composer-trigger:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.poll-option::before{background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 28%,transparent),color-mix(in srgb,var(--brand) 10%,transparent))}
+.modal,.drawer{background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(24px);border-color:var(--line)}
+.overlay{background:rgba(5,4,12,.62)}
+.room-stage{background:radial-gradient(circle at 86% 6%,rgba(94,234,212,.16),transparent 32%),linear-gradient(145deg,#0d0b1a,#241d52)}
+.toast{border-radius:16px;backdrop-filter:blur(16px)}
+.status-dot,.privacy-line::before{animation:hushPulse 2.4s ease-out infinite}
+@keyframes hushPulse{0%{box-shadow:0 0 0 0 rgba(25,200,130,.45)}100%{box-shadow:0 0 0 9px rgba(25,200,130,0)}}
+@media(prefers-reduced-motion:reduce){.status-dot,.privacy-line::before{animation:none}.card,.btn{transition:none}.post:hover,.community-card:hover,.room-card:hover,.explore-card:hover,.question-card:hover{transform:none}}
+</style>
+</head>
+<body data-theme="dark">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 20v-2a4 4 0 0 0-3-3.8M16 3.2a4 4 0 0 1 0 7.6"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-.9.8-1.8 1.2-1.8 2.8M12 17h.01"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V4M5 4h13l-2 5 2 5H5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V5a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v7-5a2 2 0 0 1 4 0v8c0 5-3 8-8 8-3 0-5-1-7-4l-3-5a2 2 0 0 1 3-2z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2.1z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-route="home">
+        <span class="brand-mark">H</span>
+        <span class="brand-name">HUSH</span>
+        <span class="prototype-tag">UI</span>
+      </a>
+
+      <div class="nav-label">Main features</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-route="home"><svg class="icon"><use href="#i-home"/></svg>Home</button>
+        <button class="nav-btn" data-route="communities"><svg class="icon"><use href="#i-users"/></svg>Communities</button>
+        <button class="nav-btn" data-route="rooms"><svg class="icon"><use href="#i-mic"/></svg>Rooms <span class="nav-count" id="roomCount">0</span></button>
+        <button class="nav-btn" data-route="qa"><svg class="icon"><use href="#i-help"/></svg>Q&amp;A</button>
+        <button class="nav-btn" data-route="pulse"><svg class="icon"><use href="#i-pulse"/></svg>Campus Pulse</button>
+      </nav>
+
+      <div class="nav-label">Discover</div>
+      <nav class="nav" aria-label="Secondary navigation">
+        <button class="nav-btn" data-route="explore"><svg class="icon"><use href="#i-compass"/></svg>Explore</button>
+        <button class="nav-btn" data-route="profile"><svg class="icon"><use href="#i-user"/></svg>Private Profile</button>
+      </nav>
+
+      <div class="alias-card">
+        <div class="alias-row">
+          <span class="avatar">NF</span>
+          <div>
+            <strong>Nebula Finch</strong>
+            <small>Current anonymous alias</small>
+          </div>
+        </div>
+        <div class="privacy-line">Identity protected</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand">
+          <span class="brand-mark">H</span>
+          <span class="brand-name">HUSH</span>
+        </div>
+
+        <button class="campus-pill" id="campusBtn">
+          <span class="status-dot"></span>
+          <span>SMRU Hyderabad</span>
+        </button>
+
+        <label class="search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="globalSearch" type="search" placeholder="Search posts, questions and polls">
+        </label>
+
+        <div class="top-actions">
+          <button class="btn primary create-desktop" data-open-compose="post"><svg class="icon"><use href="#i-plus"/></svg>Create</button>
+          <button class="icon-btn" id="messageBtn" aria-label="Messages"><svg class="icon"><use href="#i-msg"/></svg></button>
+          <button class="icon-btn" id="notifyBtn" aria-label="Notifications"><svg class="icon"><use href="#i-bell"/></svg><span class="unread-dot"></span></button>
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-home">
+        <div class="grid-main">
+          <div class="stack">
+            <section class="hero-card card">
+              <div class="eyebrow" style="color:#fff">Anonymity-first student network</div>
+              <h1>Say what you actually think on campus.</h1>
+              <p>Confessions, questions, opinions, polls and live audio Rooms where students participate without displaying their real name or profile.</p>
+              <div class="hero-actions">
+                <button class="glass-btn" data-open-compose="question"><svg class="icon"><use href="#i-help"/></svg>Ask anonymously</button>
+                <button class="glass-btn" data-open-compose="poll"><svg class="icon"><use href="#i-pulse"/></svg>Create Pulse poll</button>
+                <button class="glass-btn" data-route="rooms"><svg class="icon"><use href="#i-mic"/></svg>Join Room</button>
+              </div>
+            </section>
+
+            <div class="feature-row">
+              <button class="feature-tile" data-route="home" style="--tile:#6557ff;--tile-bg:var(--brand-soft)">
+                <span class="feature-icon"><svg class="icon"><use href="#i-home"/></svg></span>
+                <strong>Anonymous Feed</strong><span>Confessions, opinions and campus discussions.</span>
+              </button>
+              <button class="feature-tile" data-route="communities" style="--tile:#21bac3;--tile-bg:#e9fbfc">
+                <span class="feature-icon"><svg class="icon"><use href="#i-users"/></svg></span>
+                <strong>Communities</strong><span>College, tech, relationships, startups and gaming.</span>
+              </button>
+              <button class="feature-tile" data-route="rooms" style="--tile:#ee5b8d;--tile-bg:var(--pink-soft)">
+                <span class="feature-icon"><svg class="icon"><use href="#i-mic"/></svg></span>
+                <strong>Rooms</strong><span>Live audio under pseudonymous identities.</span>
+              </button>
+              <button class="feature-tile" data-route="qa" style="--tile:#ec8b2f;--tile-bg:var(--orange-soft)">
+                <span class="feature-icon"><svg class="icon"><use href="#i-help"/></svg></span>
+                <strong>Q&amp;A</strong><span>Ask and answer sensitive questions anonymously.</span>
+              </button>
+              <button class="feature-tile" data-route="pulse" style="--tile:#19a96b;--tile-bg:var(--green-soft)">
+                <span class="feature-icon"><svg class="icon"><use href="#i-pulse"/></svg></span>
+                <strong>Campus Pulse</strong><span>Private polls and trending campus opinions.</span>
+              </button>
+            </div>
+
+            <section class="card composer-card">
+              <span class="avatar">NF</span>
+              <button class="composer-trigger" data-open-compose="post">Share something anonymously...</button>
+              <button class="icon-btn" data-open-compose="question" aria-label="Ask question"><svg class="icon"><use href="#i-help"/></svg></button>
+              <button class="icon-btn" data-open-compose="poll" aria-label="Create poll"><svg class="icon"><use href="#i-pulse"/></svg></button>
+            </section>
+
+            <div class="tabs" id="feedTabs">
+              <button class="tab active" data-feed-filter="all">For you</button>
+              <button class="tab" data-feed-filter="post">Confessions</button>
+              <button class="tab" data-feed-filter="question">Q&amp;A</button>
+              <button class="tab" data-feed-filter="poll">Polls</button>
+              <button class="tab" data-feed-filter="latest">Latest</button>
+            </div>
+
+            <div class="stack" id="feedList"></div>
+          </div>
+
+          <aside class="rail">
+            <section class="card rail-card">
+              <div class="section-row"><h3>Campus is talking about</h3></div>
+              <div class="trend-list">
+                <div class="trend-item"><span class="rank">01</span><div><strong>Placement transparency</strong><small>248 conversations</small></div><span class="growth">+38%</span></div>
+                <div class="trend-item"><span class="rank">02</span><div><strong>Fest lineup</strong><small>193 conversations</small></div><span class="growth">+22%</span></div>
+                <div class="trend-item"><span class="rank">03</span><div><strong>Attendance rule</strong><small>141 conversations</small></div><span class="growth">+17%</span></div>
+                <div class="trend-item"><span class="rank">04</span><div><strong>Hostel stories</strong><small>96 conversations</small></div><span class="growth">+9%</span></div>
+              </div>
+            </section>
+
+            <section class="card rail-card">
+              <div class="section-row"><h3>Live Rooms</h3><button class="text-btn" data-route="rooms">View all</button></div>
+              <div class="mini-list" id="miniRooms"></div>
+            </section>
+
+            <section class="card privacy-card">
+              <svg class="icon" style="color:var(--brand)"><use href="#i-shield"/></svg>
+              <h3 style="margin-top:10px">Private by default</h3>
+              <p>Your real profile is not attached to anonymous posts, votes, answers or live Room aliases.</p>
+              <button class="btn secondary small" data-route="profile">Privacy centre</button>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-communities">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Anonymous Communities</div>
+            <h1>Find your people without performing.</h1>
+            <p>College-specific and interest-based spaces where membership does not appear on your public profile.</p>
+          </div>
+          <button class="btn primary" data-open-compose="post"><svg class="icon"><use href="#i-plus"/></svg>Start discussion</button>
+        </div>
+
+        <div class="card-grid" id="communityGrid"></div>
+
+        <div class="section-row" style="margin-top:26px"><div><h2>Trending discussions</h2><p style="margin:4px 0 0;font-size:13px">Ranked by useful participation, not controversy alone.</p></div></div>
+        <div class="card stack" style="gap:0;padding:0 18px">
+          <div class="trend-item"><span class="rank">342</span><div><strong>What placement statistics do brochures conveniently leave out?</strong><small>Placement Prep Â· 88 replies</small></div><span class="badge hot">Hot</span></div>
+          <div class="trend-item"><span class="rank">218</span><div><strong>Share one habit you wish you had started in first year.</strong><small>SMRU Unfiltered Â· 64 replies</small></div><span class="badge safe">Useful</span></div>
+          <div class="trend-item"><span class="rank">147</span><div><strong>Looking for a designer to join a student mental-health project.</strong><small>Student Founders Â· 26 replies</small></div><span class="badge anon">Collab</span></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-rooms">
+        <section class="room-hero card">
+          <div>
+            <span class="badge pink">Live audio</span>
+            <h1 style="color:#fff;margin-top:12px">Speak freely. Keep your profile private.</h1>
+            <p>Enter as a listener, request the mic and speak using a room-specific alias. Hosts cannot turn on your microphone for you.</p>
+            <button class="btn primary" data-join-room="room-1"><svg class="icon"><use href="#i-mic"/></svg>Join featured Room</button>
+          </div>
+          <div class="speaker-art" aria-hidden="true">
+            <span class="speaker-bubble">NR</span>
+            <span class="speaker-bubble">MF</span>
+            <span class="speaker-bubble">SP</span>
+          </div>
+        </section>
+
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Anonymous Rooms</div>
+            <h1>Live now</h1>
+            <p>Join muted. Raise your hand when you want to speak.</p>
+          </div>
+          <button class="btn primary" data-open-compose="room"><svg class="icon"><use href="#i-plus"/></svg>Start Room</button>
+        </div>
+
+        <div class="card-grid" id="roomsGrid"></div>
+
+        <div class="section-row" style="margin-top:26px"><div><h2>Coming up</h2><p style="margin:4px 0 0;font-size:13px">Set a reminder without exposing attendance publicly.</p></div></div>
+        <div class="card stack" style="gap:0;padding:0 18px">
+          <div class="trend-item"><span class="rank"><svg class="icon"><use href="#i-clock"/></svg></span><div><strong>How to recover after a bad semester</strong><small>Tonight, 9:30 PM</small></div><button class="btn ghost small" data-remind>Remind me</button></div>
+          <div class="trend-item"><span class="rank"><svg class="icon"><use href="#i-clock"/></svg></span><div><strong>Internship CV teardown</strong><small>Tomorrow, 7:00 PM</small></div><button class="btn ghost small" data-remind>Remind me</button></div>
+          <div class="trend-item"><span class="rank"><svg class="icon"><use href="#i-clock"/></svg></span><div><strong>Gaming tournament planning</strong><small>Friday, 8:00 PM</small></div><button class="btn ghost small" data-remind>Remind me</button></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-qa">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Anonymous Q&amp;A</div>
+            <h1>Ask what you hesitate to ask publicly.</h1>
+            <p>Students can ask anonymously, answer anonymously and follow up without profile exposure.</p>
+          </div>
+          <button class="btn primary" data-open-compose="question"><svg class="icon"><use href="#i-plus"/></svg>Ask question</button>
+        </div>
+
+        <div class="qa-layout">
+          <div class="stack" id="qaList"></div>
+          <aside class="rail">
+            <section class="card rail-card">
+              <svg class="icon" style="color:var(--orange)"><use href="#i-help"/></svg>
+              <h2 style="margin-top:12px;font-size:38px;color:var(--orange)">27</h2>
+              <h3>Questions need an answer</h3>
+              <p style="font-size:12px">A useful anonymous answer from your experience can make someoneâ€™s day easier.</p>
+              <button class="btn secondary small" data-filter-unanswered>Browse unanswered</button>
+            </section>
+            <section class="card privacy-card">
+              <svg class="icon" style="color:var(--brand)"><use href="#i-shield"/></svg>
+              <h3 style="margin-top:10px">Advice, not authority</h3>
+              <p>For medical, legal or urgent safety concerns, students should use qualified professional services.</p>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-pulse">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Campus Pulse</div>
+            <h1>What does campus actually think?</h1>
+            <p>Private voting, anonymous opinions and fast-moving campus conversations.</p>
+          </div>
+          <button class="btn primary" data-open-compose="poll"><svg class="icon"><use href="#i-plus"/></svg>Create poll</button>
+        </div>
+
+        <div class="metric-grid">
+          <article class="card metric"><strong id="metricVotes">0</strong><span>Demo votes today</span></article>
+          <article class="card metric"><strong id="metricPolls">0</strong><span>Active campus polls</span></article>
+          <article class="card metric"><strong>73%</strong><span>Want placement transparency</span></article>
+        </div>
+
+        <div class="pulse-layout">
+          <div class="stack" id="pulseList"></div>
+          <aside class="rail">
+            <section class="card rail-card">
+              <div class="section-row"><h3>Campus mood</h3><span class="badge anon">Today</span></div>
+              <div class="mood-list">
+                <div class="mood-row"><span>Optimistic</span><div class="track"><div class="fill" style="--level:68%;--color:var(--green)"></div></div><span>68%</span></div>
+                <div class="mood-row"><span>Stressed</span><div class="track"><div class="fill" style="--level:57%;--color:var(--orange)"></div></div><span>57%</span></div>
+                <div class="mood-row"><span>Social</span><div class="track"><div class="fill" style="--level:44%;--color:var(--brand)"></div></div><span>44%</span></div>
+                <div class="mood-row"><span>Motivated</span><div class="track"><div class="fill" style="--level:51%;--color:var(--brand-2)"></div></div><span>51%</span></div>
+              </div>
+            </section>
+            <section class="card rail-card">
+              <div class="section-row"><h3>Fastest rising</h3></div>
+              <div class="trend-list">
+                <div class="trend-item"><span class="rank">01</span><div><strong>Attendance policy</strong><small>Last 3 hours</small></div><span class="growth">+61%</span></div>
+                <div class="trend-item"><span class="rank">02</span><div><strong>Fest timing</strong><small>Last 3 hours</small></div><span class="growth">+37%</span></div>
+                <div class="trend-item"><span class="rank">03</span><div><strong>Library hours</strong><small>Last 3 hours</small></div><span class="growth">+19%</span></div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-explore">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Explore</div>
+            <h1>Discover what is happening around you.</h1>
+            <p>Search anonymous posts, communities, Rooms, questions and campus polls.</p>
+          </div>
+        </div>
+
+        <label class="explore-search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <input id="exploreSearch" type="search" placeholder="Search HUSH">
+        </label>
+
+        <div class="card-grid" id="exploreGrid">
+          <article class="card explore-card wide" data-search="placement interview advice internships">
+            <span class="badge hot">Trending discussion</span>
+            <h2>What recruiters actually noticed in student portfolios</h2>
+            <p>Anonymous students compare portfolio feedback from recent interviews and internship applications.</p>
+            <button class="btn ghost small" data-route="home">Open feed</button>
+          </article>
+          <article class="card explore-card" data-search="room college life audio">
+            <span class="circle-icon"><svg class="icon"><use href="#i-mic"/></svg></span>
+            <h2>College life, honestly</h2>
+            <p>Live Room Â· 31 listening</p>
+            <button class="btn secondary small" data-join-room="room-2">Listen now</button>
+          </article>
+          <article class="card explore-card" data-search="technology community coding projects">
+            <span class="circle-icon" style="--accent:var(--brand-2)"><svg class="icon"><use href="#i-users"/></svg></span>
+            <h2>Tech Circle</h2>
+            <p>Projects, code reviews and beginner questions.</p>
+            <button class="btn secondary small" data-route="communities">View community</button>
+          </article>
+          <article class="card explore-card wide" data-search="anonymous question career confusion">
+            <span class="badge anon">Helpful Q&amp;A</span>
+            <h2>How do you choose between a safe job and a field you care about?</h2>
+            <p>Twenty-seven anonymous answers from final-year students and recent graduates.</p>
+            <button class="btn ghost small" data-route="qa">Read answers</button>
+          </article>
+          <article class="card explore-card" data-search="pulse poll campus attendance">
+            <span class="circle-icon" style="--accent:var(--green)"><svg class="icon"><use href="#i-pulse"/></svg></span>
+            <h2>Campus Pulse</h2>
+            <p>Active polls from your campus.</p>
+            <button class="btn secondary small" data-route="pulse">Vote privately</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-profile">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">Private Profile</div>
+            <h1>Your account, privacy and identity.</h1>
+            <p>Anonymous activity is separated from your optional social profile.</p>
+          </div>
+        </div>
+
+        <section class="card profile-head">
+          <span class="profile-avatar">NF</span>
+          <div>
+            <h1 style="font-size:28px;margin-bottom:5px">Nebula Finch</h1>
+            <p>Verified SMRU student Â· Current anonymous alias</p>
+            <div class="badge-row"><span class="badge anon">Identity protected</span><span class="badge safe">Student verified</span></div>
+          </div>
+          <button class="btn ghost" id="editProfileBtn"><svg class="icon"><use href="#i-user"/></svg>Edit profile</button>
+        </section>
+
+        <div class="settings-grid">
+          <section class="card settings-card">
+            <div class="section-row"><h2>Privacy controls</h2><svg class="icon" style="color:var(--green)"><use href="#i-shield"/></svg></div>
+            <div class="privacy-score">
+              <span class="score-ring"></span>
+              <div><strong>Strong privacy setup</strong><p style="margin:3px 0 0;font-size:12px">Public profile is off and sensitive notification previews are hidden.</p></div>
+            </div>
+            <div class="setting"><div class="setting-copy"><strong>Public social profile</strong><small>Allow students to discover your chosen username and attributed posts.</small></div><label class="switch"><input id="publicProfileToggle" type="checkbox"><span class="slider"></span></label></div>
+            <div class="setting"><div class="setting-copy"><strong>Private notification previews</strong><small>Hide message, question and post content from lock-screen previews.</small></div><label class="switch"><input id="privatePreviewToggle" type="checkbox" checked><span class="slider"></span></label></div>
+            <div class="setting"><div class="setting-copy"><strong>Online status</strong><small>Let approved contacts see when you are active.</small></div><label class="switch"><input id="onlineToggle" type="checkbox"><span class="slider"></span></label></div>
+            <button class="text-btn" id="previewPrivacyBtn">See what another student can see</button>
+          </section>
+
+          <section class="card settings-card">
+            <div class="section-row"><h2>Only visible to you</h2><svg class="icon"><use href="#i-lock"/></svg></div>
+            <div class="setting"><div class="setting-copy"><strong>Saved conversations</strong><small>Return to posts, questions and polls you bookmarked.</small></div><button class="btn ghost small" data-profile-panel="saved">Open</button></div>
+            <div class="setting"><div class="setting-copy"><strong>Your contributions</strong><small>A private list, never a public activity feed.</small></div><button class="btn ghost small" data-profile-panel="contributions">View</button></div>
+            <div class="setting"><div class="setting-copy"><strong>Report receipts</strong><small>Track local demo report receipts.</small></div><button class="btn ghost small" data-profile-panel="reports">View</button></div>
+            <div class="setting"><div class="setting-copy"><strong>Reset prototype</strong><small>Remove local posts, votes, answers and settings.</small></div><button class="btn ghost small" data-profile-panel="reset">Reset</button></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-bottom" aria-label="Mobile navigation">
+    <button class="mobile-nav active" data-route="home"><svg class="icon"><use href="#i-home"/></svg>Home</button>
+    <button class="mobile-nav" data-route="explore"><svg class="icon"><use href="#i-compass"/></svg>Explore</button>
+    <button class="mobile-nav" data-open-compose="post"><span class="mobile-create"><svg class="icon"><use href="#i-plus"/></svg></span>Create</button>
+    <button class="mobile-nav" data-route="rooms"><svg class="icon"><use href="#i-mic"/></svg>Rooms</button>
+    <button class="mobile-nav" data-route="profile"><svg class="icon"><use href="#i-user"/></svg>Profile</button>
+  </nav>
+
+  <div class="overlay" id="composeOverlay">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="composeTitle">
+      <header class="modal-head">
+        <div><div class="eyebrow">Create anonymously</div><h2 id="composeTitle">Start a conversation</h2></div>
+        <button class="close-btn" data-close><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="compose-tabs">
+        <button class="compose-tab active" type="button" data-compose-type="post"><svg class="icon"><use href="#i-home"/></svg><span>Post</span></button>
+        <button class="compose-tab" type="button" data-compose-type="question"><svg class="icon"><use href="#i-help"/></svg><span>Question</span></button>
+        <button class="compose-tab" type="button" data-compose-type="poll"><svg class="icon"><use href="#i-pulse"/></svg><span>Poll</span></button>
+        <button class="compose-tab" type="button" data-compose-type="room"><svg class="icon"><use href="#i-mic"/></svg><span>Room</span></button>
+      </div>
+      <form class="modal-body" id="composeForm">
+        <div class="identity-preview">
+          <svg class="icon" style="color:var(--green)"><use href="#i-shield"/></svg>
+          <div><strong id="identityTitle">Posting as Nebula Finch</strong><small>Your account name and profile will not be displayed.</small></div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="composeAudience">Audience</label>
+            <select id="composeAudience">
+              <option>SMRU Hyderabad only</option>
+              <option>My college community</option>
+              <option>Placement Prep</option>
+              <option>Tech Circle</option>
+              <option>All verified students</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="composeTopic">Topic</label>
+            <select id="composeTopic">
+              <option>Campus life</option>
+              <option>Placements</option>
+              <option>Relationships</option>
+              <option>Technology</option>
+              <option>Startups</option>
+              <option>Gaming</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="composeHeadline" id="headlineLabel">Headline</label>
+          <input id="composeHeadline" maxlength="160" autocomplete="off" placeholder="What do you want to say?">
+        </div>
+        <div class="field" id="bodyField">
+          <label for="composeBody" id="bodyLabel">More detail</label>
+          <textarea id="composeBody" maxlength="2400" placeholder="Give enough context for students to respond. Avoid names, roll numbers and details that identify someone."></textarea>
+        </div>
+        <div class="field hidden" id="pollField">
+          <label for="pollChoices">Poll options, one per line</label>
+          <textarea id="pollChoices" maxlength="500" placeholder="Earlier library opening&#10;Later library closing&#10;Better seating"></textarea>
+          <span class="hint">Add 2 to 6 options. Voting is stored as aggregate demo data only.</span>
+        </div>
+        <p class="notice">Frontend prototype: actions are saved locally in this browser. A real launch needs backend authentication, storage, moderation and WebRTC services.</p>
+        <p class="error" id="composeError"></p>
+        <footer class="modal-foot">
+          <button class="btn ghost" type="button" data-close>Cancel</button>
+          <button class="btn primary" type="submit" id="composeSubmit">Post anonymously</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="overlay" id="detailOverlay">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <header class="modal-head">
+        <h2 id="detailTitle">Conversation</h2>
+        <button class="close-btn" data-close><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="modal-body" id="detailBody"></div>
+    </section>
+  </div>
+
+  <div class="overlay" id="roomOverlay">
+    <section class="room-stage" role="dialog" aria-modal="true" aria-labelledby="roomStageTitle">
+      <header class="modal-head">
+        <div><span class="badge pink">Audio Room preview</span><h2 id="roomStageTitle" style="margin-top:10px;color:#fff">Room</h2><p id="roomStageDesc"></p></div>
+        <button class="close-btn" data-close><svg class="icon"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="stage-body" id="roomStageBody"></div>
+      <footer class="stage-controls" id="roomControls"></footer>
+    </section>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer">
+    <header class="modal-head">
+      <h2 id="drawerTitle">Notifications</h2>
+      <button class="close-btn" data-close-drawer><svg class="icon"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    const $ = (s, root = document) => root.querySelector(s);
+    const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+
+    const defaults = {
+      theme: "dark",
+      feedFilter: "all",
+      settings: { publicProfile: false, privatePreview: true, online: false },
+      reports: [],
+      rooms: [
+        { id: "room-1", title: "Placement prep: no-filter advice", topic: "Careers", listeners: 42, speakers: 5, desc: "Seniors share interview mistakes, offer decisions and practical preparation tips.", live: true },
+        { id: "room-2", title: "Is college life overrated?", topic: "Campus life", listeners: 31, speakers: 4, desc: "Honest expectations versus what college actually feels like.", live: true },
+        { id: "room-3", title: "Student founders after dark", topic: "Startups", listeners: 18, speakers: 3, desc: "Early ideas, failed launches and finding collaborators without pitch-deck theatre.", live: true }
+      ],
+      communities: [
+        { id: "smru", name: "SMRU Unfiltered", code: "SM", accent: "#6557ff", desc: "The conversations everyone has after class but rarely posts publicly.", members: "12.4K", online: 624, joined: false, badge: "Campus verified" },
+        { id: "tech", name: "Tech Circle", code: "TC", accent: "#21bac3", desc: "Code reviews, project feedback, hackathons and beginner-friendly questions.", members: "8.1K", online: 312, joined: false, badge: "Open interest" },
+        { id: "advice", name: "Real Advice", code: "RA", accent: "#ee5b8d", desc: "Relationships, friendships and situations that are difficult to discuss publicly.", members: "6.7K", online: 284, joined: false, badge: "Moderated" },
+        { id: "placement", name: "Placement Prep", code: "PP", accent: "#ec8b2f", desc: "Company experiences, interview advice, salary discussions and honest outcomes.", members: "9.8K", online: 501, joined: true, badge: "Student only" },
+        { id: "founders", name: "Student Founders", code: "SF", accent: "#19a96b", desc: "Validate ideas, meet co-founders and learn from projects that did not work.", members: "4.2K", online: 118, joined: false, badge: "Open interest" },
+        { id: "gaming", name: "Gaming Guild", code: "GG", accent: "#8f5ad8", desc: "Squads, campus tournaments, game recommendations and late-night sessions.", members: "5.6K", online: 237, joined: false, badge: "Open interest" }
+      ],
+      feed: [
+        {
+          id: "post-1", type: "post", alias: "Quiet Sunflower", initials: "QS", audience: "SMRU Hyderabad", topic: "Campus life", time: "12 min ago",
+          title: "Does anyone else feel completely lost in final year?",
+          body: "Everyone around me seems to have placements, plans and five-year goals. I am still trying to work out what I am actually good at. It feels isolating even when campus is crowded.",
+          tags: ["finalyear", "careers", "realtalk"], likes: 186, liked: false, saved: false,
+          replies: [{ alias: "Blue Comet", text: "You are not late. A lot of people are just better at looking sorted in public." }]
+        },
+        {
+          id: "post-2", type: "question", alias: "Blue Comet", initials: "BC", audience: "Placement Prep", topic: "Placements", time: "28 min ago",
+          title: "Can I get a decent internship with no previous experience?",
+          body: "I know basic JavaScript and have built two small projects, but my CV looks empty compared with everyone else.",
+          tags: ["internships", "coding"], likes: 92, liked: false, saved: false,
+          replies: [{ alias: "Orbit Fox", text: "Yes. Turn your two projects into short case studies. Show the problem, decisions and result." }]
+        },
+        {
+          id: "post-3", type: "poll", alias: "Orbit Fox", initials: "OF", audience: "SMRU Hyderabad", topic: "Campus Pulse", time: "1 hr ago",
+          title: "What is the biggest campus problem right now?",
+          body: "", tags: ["pulse"], likes: 44, liked: false, saved: false, voted: null,
+          options: [
+            { text: "Placement transparency", votes: 128 },
+            { text: "Hostel facilities", votes: 87 },
+            { text: "Club politics", votes: 64 },
+            { text: "Event quality", votes: 39 }
+          ],
+          replies: []
+        }
+      ],
+      questions: [
+        {
+          id: "q-1", topic: "Placements", title: "How do I explain a one-year gap without sharing private health information?",
+          body: "I took time away from college and do not want to disclose details in an interview. What is a professional but honest way to answer?",
+          answers: [{ alias: "Silver Kite", text: "Say you had a personal circumstance that has been resolved, then shift to what you built or learned during/after that time." }],
+          views: 284, saved: false, time: "18 min ago"
+        },
+        {
+          id: "q-2", topic: "Academics", title: "Is it too late to change my major after second year?",
+          body: "I realised my current path is not right, but I am worried about losing time and disappointing my family.",
+          answers: [], views: 193, saved: false, time: "46 min ago"
+        },
+        {
+          id: "q-3", topic: "Relationships", title: "How do you set boundaries with friends you also live with?",
+          body: "I care about my roommates, but being around the same group all day is exhausting.",
+          answers: [{ alias: "River Owl", text: "Make it practical, not personal. Set fixed quiet hours or solo time instead of saying you need space from them." }],
+          views: 491, saved: false, time: "1 hr ago"
+        }
+      ],
+      pulse: [
+        {
+          id: "pulse-1", title: "Would you attend more college events if they ended before 8 PM?", topic: "Campus life", audience: "Campus only", voted: null,
+          options: [{ text: "Yes, definitely", votes: 218 }, { text: "Maybe, depending on the event", votes: 93 }, { text: "No difference", votes: 41 }]
+        },
+        {
+          id: "pulse-2", title: "What would improve your college experience most this semester?", topic: "Campus life", audience: "Campus only", voted: null,
+          options: [{ text: "Better academic support", votes: 162 }, { text: "More student events", votes: 131 }, { text: "Clearer placement information", votes: 116 }, { text: "Improved campus facilities", votes: 78 }]
+        }
+      ],
+      notifications: [
+        { text: "Someone answered your anonymous internship question.", time: "4 min ago" },
+        { text: "Placement prep Room is live now.", time: "16 min ago" },
+        { text: "Your poll crossed 300 private votes.", time: "1 hr ago" }
+      ],
+      messages: [
+        { alias: "Verified Moderator", text: "Your report receipt is available in Privacy Centre.", time: "9 min ago" },
+        { alias: "Placement Prep", text: "A new anonymous discussion is trending.", time: "34 min ago" }
+      ]
+    };
+
+    let state = loadState();
+    let activeRoute = "home";
+    let qaOnlyUnanswered = false;
+    let composeType = "post";
+    let roomState = { hand: false, mic: false, approved: false };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("hushPrototype"));
+        return saved ? mergeDeep(structuredClone(defaults), saved) : structuredClone(defaults);
+      } catch {
+        return structuredClone(defaults);
+      }
+    }
+
+    function mergeDeep(base, extra) {
+      for (const key in extra) {
+        if (extra[key] && typeof extra[key] === "object" && !Array.isArray(extra[key]) && base[key]) mergeDeep(base[key], extra[key]);
+        else base[key] = extra[key];
+      }
+      return base;
+    }
+
+    function saveState() {
+      localStorage.setItem("hushPrototype", JSON.stringify(state));
+    }
+
+    function esc(value = "") {
+      return String(value).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
+    }
+
+    function icon(id) {
+      return `<svg class="icon"><use href="#${id}"></use></svg>`;
+    }
+
+    function initials(text) {
+      return text.split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase() || "HU";
+    }
+
+    function routeTo(route) {
+      activeRoute = route;
+      $$(".view").forEach(v => v.classList.remove("active"));
+      $(`#view-${route}`)?.classList.add("active");
+      $$("[data-route]").forEach(b => b.classList.toggle("active", b.dataset.route === route));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(message) {
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.innerHTML = `${icon("i-shield")}<span>${esc(message)}</span>`;
+      $("#toastWrap").appendChild(toast);
+      setTimeout(() => toast.remove(), 2800);
+    }
+
+    function openOverlay(id) {
+      $(id).classList.add("open");
+    }
+
+    function closeOverlays() {
+      $$(".overlay").forEach(o => o.classList.remove("open"));
+    }
+
+    function badgeFor(type) {
+      if (type === "poll") return `<span class="badge anon">${icon("i-pulse")}Campus Pulse</span>`;
+      if (type === "question") return `<span class="badge hot">${icon("i-help")}Q&amp;A</span>`;
+      return `<span class="badge anon">${icon("i-lock")}Anonymous</span>`;
+    }
+
+    function renderPoll(item, collection) {
+      const total = item.options.reduce((sum, o) => sum + o.votes, 0) || 1;
+      return `
+        <div class="poll-box">
+          ${item.options.map((o, i) => {
+            const pct = Math.round((o.votes / total) * 100);
+            return `<button class="poll-option ${item.voted === i ? "voted" : ""}" style="--w:${pct}%" data-vote="${item.id}" data-collection="${collection}" data-option="${i}">
+              <span>${esc(o.text)}</span><span>${pct}%</span>
+            </button>`;
+          }).join("")}
+          <div class="poll-foot"><span>${total} private votes</span><span>Voter identities hidden</span></div>
+        </div>`;
+    }
+
+    function renderFeed() {
+      const query = $("#globalSearch").value.trim().toLowerCase();
+      let items = [...state.feed];
+      if (state.feedFilter !== "all" && state.feedFilter !== "latest") items = items.filter(x => x.type === state.feedFilter);
+      if (query) items = items.filter(x => `${x.title} ${x.body} ${x.topic} ${x.audience}`.toLowerCase().includes(query));
+      if (state.feedFilter === "latest") items = items.reverse();
+
+      $("#feedList").innerHTML = items.length ? items.map(item => `
+        <article class="card post">
+          <div class="post-top">
+            <span class="avatar">${esc(item.initials || initials(item.alias))}</span>
+            <div class="post-author">
+              <strong>${esc(item.alias)}</strong>
+              <div class="meta">${esc(item.time)} Â· ${esc(item.audience)}</div>
+              <div class="badge-row">${badgeFor(item.type)}<span class="badge safe">${esc(item.topic)}</span></div>
+            </div>
+            <button class="icon-btn" data-report="${item.id}" aria-label="Report">${icon("i-flag")}</button>
+          </div>
+          <button class="post-title-btn" data-open-thread="${item.id}"><h2>${esc(item.title)}</h2></button>
+          ${item.body ? `<p class="post-body">${esc(item.body)}</p>` : ""}
+          ${item.options ? renderPoll(item, "feed") : ""}
+          ${item.tags?.length ? `<div class="chips" style="margin-left:52px">${item.tags.map(t => `<span class="chip">#${esc(t)}</span>`).join("")}</div>` : ""}
+          <div class="post-actions">
+            <button class="action ${item.liked ? "liked" : ""}" data-like="${item.id}">${icon("i-heart")}<span>${item.likes}</span></button>
+            <button class="action" data-open-thread="${item.id}">${icon("i-msg")}<span>${item.replies.length} replies</span></button>
+            <button class="action" data-share="${item.id}">${icon("i-share")}<span>Share</span></button>
+            <button class="action ${item.saved ? "active" : ""}" data-save="${item.id}">${icon("i-bookmark")}<span>${item.saved ? "Saved" : "Save"}</span></button>
+          </div>
+        </article>`).join("") : `<div class="empty">No matching anonymous posts yet.</div>`;
+    }
+
+    function renderCommunities() {
+      $("#communityGrid").innerHTML = state.communities.map(c => `
+        <article class="card community-card" style="--accent:${c.accent}">
+          <span class="accent"></span>
+          <span class="circle-icon">${esc(c.code)}</span>
+          <h3>${esc(c.name)}</h3>
+          <p>${esc(c.desc)}</p>
+          <div class="stats-line"><span>${esc(c.members)} members</span><span>${c.online} online</span></div>
+          <div class="card-foot"><span class="badge safe">${esc(c.badge)}</span><button class="btn secondary small" data-join-community="${c.id}">${c.joined ? "Joined" : "Join"}</button></div>
+        </article>`).join("");
+    }
+
+    function renderRooms() {
+      $("#roomCount").textContent = state.rooms.filter(r => r.live).length;
+      $("#miniRooms").innerHTML = state.rooms.slice(0, 3).map(r => `
+        <button class="mini-item" data-join-room="${r.id}" style="width:100%;text-align:left;background:transparent;color:inherit">
+          <span class="rank">${icon("i-mic")}</span>
+          <div><strong>${esc(r.title)}</strong><small>${r.listeners} listening</small></div>
+          <span class="badge pink">Live</span>
+        </button>`).join("");
+
+      $("#roomsGrid").innerHTML = state.rooms.map(r => `
+        <article class="card room-card">
+          <span class="circle-icon">${icon("i-mic")}</span>
+          <span class="badge pink">${esc(r.topic)} Â· Live</span>
+          <h3 style="margin-top:12px">${esc(r.title)}</h3>
+          <p>${esc(r.desc)}</p>
+          <div class="stats-line"><span>${r.listeners} listening</span><span>${r.speakers} speakers</span></div>
+          <div class="card-foot"><span class="badge safe">Profile hidden</span><button class="btn secondary small" data-join-room="${r.id}">Listen</button></div>
+        </article>`).join("");
+    }
+
+    function renderQA() {
+      $("#qaList").innerHTML = state.questions.filter(q => !qaOnlyUnanswered || !q.answers.length).map(q => `
+        <article class="card question-card">
+          <div class="badge-row"><span class="badge hot">${esc(q.topic)}</span><span class="badge anon">Anonymous</span></div>
+          <h2 style="margin-top:13px">${esc(q.title)}</h2>
+          <p>${esc(q.body)}</p>
+          <div class="stats-line"><span>${q.answers.length} answers</span><span>${q.views} views</span><span>${esc(q.time)}</span></div>
+          <div class="card-foot" style="margin-top:15px">
+            <button class="btn ghost small ${q.saved ? "active" : ""}" data-save-question="${q.id}">${icon("i-bookmark")}${q.saved ? "Saved" : "Save"}</button>
+            <button class="btn secondary small" data-open-question="${q.id}">Answer anonymously</button>
+          </div>
+        </article>`).join("");
+    }
+
+    function renderPulse() {
+      const totalVotes = state.pulse.reduce((sum, p) => sum + p.options.reduce((s, o) => s + o.votes, 0), 0);
+      $("#metricVotes").textContent = totalVotes.toLocaleString("en-IN");
+      $("#metricPolls").textContent = state.pulse.length;
+
+      $("#pulseList").innerHTML = state.pulse.map(p => `
+        <article class="card pulse-card">
+          <div class="badge-row"><span class="badge anon">Trending poll</span><span class="badge safe">${esc(p.audience)}</span></div>
+          <h2 style="margin-top:13px">${esc(p.title)}</h2>
+          ${renderPoll(p, "pulse")}
+          <div class="privacy-line" style="margin-top:14px">Only aggregate results are visible</div>
+        </article>`).join("");
+    }
+
+    function renderAll() {
+      document.body.dataset.theme = state.theme;
+      renderFeed();
+      renderCommunities();
+      renderRooms();
+      renderQA();
+      renderPulse();
+      $("#publicProfileToggle").checked = state.settings.publicProfile;
+      $("#privatePreviewToggle").checked = state.settings.privatePreview;
+      $("#onlineToggle").checked = state.settings.online;
+    }
+
+    function openCompose(type = "post") {
+      composeType = type;
+      $$(".compose-tab").forEach(t => t.classList.toggle("active", t.dataset.composeType === type));
+      const map = {
+        post: ["Anonymous Feed post", "Posting as Nebula Finch", "What do you want to say?", "More detail", "Post anonymously"],
+        question: ["Anonymous question", "Asking as Nebula Finch", "What do you want to ask?", "Question context", "Ask anonymously"],
+        poll: ["Campus Pulse poll", "Creating a private poll", "Poll question", "Why are you asking? (optional)", "Create poll"],
+        room: ["Anonymous Room", "Starting as room host alias", "Room title", "Room description", "Start Room"]
+      };
+      $("#composeTitle").textContent = map[type][0];
+      $("#identityTitle").textContent = map[type][1];
+      $("#headlineLabel").textContent = map[type][2];
+      $("#bodyLabel").textContent = map[type][3];
+      $("#composeSubmit").textContent = map[type][4];
+      $("#pollField").classList.toggle("hidden", type !== "poll");
+      if (!$("#composeOverlay").classList.contains("open")) $("#composeHeadline").value = "";
+      if (!$("#composeOverlay").classList.contains("open")) $("#composeBody").value = "";
+      if (!$("#composeOverlay").classList.contains("open")) $("#pollChoices").value = "";
+      $("#composeError").textContent = "";
+      openOverlay("#composeOverlay");
+      setTimeout(() => $("#composeHeadline").focus(), 50);
+    }
+
+    function submitCompose(e) {
+      e.preventDefault();
+      const title = $("#composeHeadline").value.trim();
+      const body = $("#composeBody").value.trim();
+      const audience = $("#composeAudience").value;
+      const topic = $("#composeTopic").value;
+      const id = `${composeType}-${Date.now()}`;
+      const error = $("#composeError");
+
+      if (!title) {
+        error.textContent = "Add a headline first.";
+        return;
+      }
+
+      if (composeType === "poll") {
+        const choices = $("#pollChoices").value.split("\n").map(x => x.trim()).filter(Boolean);
+        const unique = [...new Set(choices)];
+        if (unique.length < 2) {
+          error.textContent = "Add at least 2 different poll options.";
+          return;
+        }
+        if (unique.length > 6) {
+          error.textContent = "Keep the poll to 6 options or fewer.";
+          return;
+        }
+        const poll = { id, title, topic, audience, voted: null, options: unique.map(x => ({ text: x.slice(0, 70), votes: 0 })) };
+        state.pulse.unshift(poll);
+        state.feed.unshift({ id, type: "poll", alias: "Nebula Finch", initials: "NF", audience, topic: "Campus Pulse", time: "now", title, body, tags: ["pulse"], likes: 0, liked: false, saved: false, voted: null, options: structuredClone(poll.options), replies: [] });
+        routeTo("pulse");
+        showToast("Private poll created.");
+      } else if (composeType === "question") {
+        const q = { id, topic, title, body, answers: [], views: 1, saved: false, time: "now" };
+        state.questions.unshift(q);
+        state.feed.unshift({ id, type: "question", alias: "Nebula Finch", initials: "NF", audience, topic, time: "now", title, body, tags: [topic.toLowerCase().replace(/\s+/g, "")], likes: 0, liked: false, saved: false, replies: [] });
+        routeTo("qa");
+        showToast("Anonymous question posted.");
+      } else if (composeType === "room") {
+        state.rooms.unshift({ id, title, topic, listeners: 1, speakers: 1, desc: body || "A new anonymous Room started by a verified student.", live: true });
+        routeTo("rooms");
+        showToast("Room started. Students will join muted.");
+      } else {
+        state.feed.unshift({ id, type: "post", alias: "Nebula Finch", initials: "NF", audience, topic, time: "now", title, body, tags: [topic.toLowerCase().replace(/\s+/g, "")], likes: 0, liked: false, saved: false, replies: [] });
+        routeTo("home");
+        showToast("Anonymous post added to the feed.");
+      }
+
+      saveState();
+      closeOverlays();
+      renderAll();
+    }
+
+    function findFeed(id) {
+      return state.feed.find(x => x.id === id);
+    }
+
+    function findPoll(id, collection) {
+      if (collection === "pulse") return state.pulse.find(x => x.id === id);
+      return state.feed.find(x => x.id === id);
+    }
+
+    function openThread(id) {
+      const item = findFeed(id);
+      if (!item) return;
+      $("#detailTitle").textContent = item.type === "question" ? "Anonymous Q&A thread" : "Anonymous conversation";
+      $("#detailBody").innerHTML = `
+        <div class="badge-row">${badgeFor(item.type)}<span class="badge safe">${esc(item.topic)}</span></div>
+        <h2 class="detail-title" style="margin-top:13px">${esc(item.title)}</h2>
+        ${item.body ? `<p class="detail-copy">${esc(item.body)}</p>` : ""}
+        ${item.options ? renderPoll(item, "feed") : ""}
+        <div class="reply-list">
+          ${item.replies.length ? item.replies.map(r => `<div class="reply"><strong>${esc(r.alias)}</strong><p>${esc(r.text)}</p></div>`).join("") : `<div class="reply"><p>No replies yet. Be the first to respond anonymously.</p></div>`}
+        </div>
+        <div class="field"><label for="threadReply">Reply anonymously</label><textarea id="threadReply" placeholder="Write a respectful reply..."></textarea></div>
+        <div class="modal-foot"><p class="notice">Your profile will not be displayed in this thread.</p><button class="btn primary" data-add-reply="${item.id}">${icon("i-send")}Reply</button></div>
+      `;
+      openOverlay("#detailOverlay");
+    }
+
+    function openQuestion(id) {
+      const q = state.questions.find(x => x.id === id);
+      if (!q) return;
+      $("#detailTitle").textContent = "Answer anonymously";
+      $("#detailBody").innerHTML = `
+        <div class="badge-row"><span class="badge hot">${esc(q.topic)}</span><span class="badge anon">Anonymous Q&amp;A</span></div>
+        <h2 class="detail-title" style="margin-top:13px">${esc(q.title)}</h2>
+        <p class="detail-copy">${esc(q.body)}</p>
+        <div class="reply-list">
+          ${q.answers.length ? q.answers.map(a => `<div class="reply"><strong>${esc(a.alias)}</strong><p>${esc(a.text)}</p></div>`).join("") : `<div class="reply"><p>No answers yet.</p></div>`}
+        </div>
+        <div class="field"><label for="answerText">Your anonymous answer</label><textarea id="answerText" placeholder="Share useful, respectful advice..."></textarea></div>
+        <div class="modal-foot"><p class="notice">Students can answer anonymously too.</p><button class="btn primary" data-submit-answer="${q.id}">${icon("i-send")}Submit answer</button></div>
+      `;
+      openOverlay("#detailOverlay");
+    }
+
+    function vote(id, collection, optionIndex) {
+      const poll = findPoll(id, collection);
+      if (!poll || poll.voted !== null) {
+        showToast("You already voted in this poll.");
+        return;
+      }
+      poll.voted = Number(optionIndex);
+      poll.options[optionIndex].votes += 1;
+
+      if (collection === "pulse") {
+        const feedPoll = state.feed.find(x => x.id === id);
+        if (feedPoll) {
+          feedPoll.voted = Number(optionIndex);
+          feedPoll.options[optionIndex].votes += 1;
+        }
+      } else {
+        const pulsePoll = state.pulse.find(x => x.id === id);
+        if (pulsePoll) {
+          pulsePoll.voted = Number(optionIndex);
+          pulsePoll.options[optionIndex].votes += 1;
+        }
+      }
+
+      saveState();
+      renderAll();
+      showToast("Vote counted privately.");
+    }
+
+    function openRoom(id) {
+      const room = state.rooms.find(r => r.id === id);
+      if (!room) return;
+      roomState = { hand: false, mic: false, approved: false };
+      $("#roomStageTitle").textContent = room.title;
+      $("#roomStageDesc").textContent = "You joined as listener Nebula Finch. Your microphone is off.";
+      renderRoomStage(room);
+      openOverlay("#roomOverlay");
+    }
+
+    function renderRoomStage(room) {
+      const people = [
+        ["NF", "You", roomState.mic], ["SK", "Silver Kite", true], ["BC", "Blue Comet", true], ["OF", "Orbit Fox", false], ["QS", "Quiet Sunflower", false],
+        ["NR", "Neon River", true], ["MO", "Moon Owl", false], ["RF", "Raven Fox", false], ["PT", "Pixel Tiger", false], ["+32", "listeners", false]
+      ];
+      $("#roomStageBody").innerHTML = `
+        <div class="participant-grid">
+          ${people.map(p => `<div class="participant ${p[2] ? "speaking" : ""}"><span class="avatar">${p[0]}</span><strong>${p[1]}</strong><small>${p[2] ? "speaking" : "muted"}</small></div>`).join("")}
+        </div>
+      `;
+      $("#roomControls").innerHTML = `
+        <button class="stage-btn ${roomState.hand ? "active" : ""}" data-room-action="hand">${icon("i-hand")}${roomState.hand ? "Hand raised" : "Raise hand"}</button>
+        <button class="stage-btn ${roomState.mic ? "active" : ""}" data-room-action="mic">${icon("i-mic")}${roomState.mic ? "Mic on" : "Mic off"}</button>
+        <button class="stage-btn" data-room-action="report">${icon("i-flag")}Report</button>
+        <button class="stage-btn danger" data-room-action="leave">${icon("i-phone")}Leave</button>
+      `;
+    }
+
+    function openDrawer(kind) {
+      const items = kind === "messages" ? state.messages : state.notifications;
+      $("#drawerTitle").textContent = kind === "messages" ? "Messages" : "Notifications";
+      $("#drawerBody").innerHTML = items.map(item => `
+        <div class="drawer-item">
+          <span class="avatar">${kind === "messages" ? initials(item.alias) : "HU"}</span>
+          <div><p>${esc(kind === "messages" ? `${item.alias}: ${item.text}` : item.text)}</p><time>${esc(item.time)}</time></div>
+        </div>`).join("");
+      $("#drawer").classList.add("open");
+      $("#drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer() {
+      $("#drawer").classList.remove("open");
+      $("#drawerBackdrop").classList.remove("open");
+    }
+
+    function openProfilePanel(kind) {
+      let title = "Privacy centre";
+      let body = "";
+      if (kind === "saved") {
+        title = "Saved conversations";
+        const saved = [...state.feed.filter(x => x.saved), ...state.questions.filter(x => x.saved)];
+        body = saved.length ? saved.map(x => `<div class="reply"><strong>${esc(x.title)}</strong><p>${esc(x.topic || x.audience || "Saved item")}</p></div>`).join("") : `<div class="empty">No saved conversations yet.</div>`;
+      }
+      if (kind === "contributions") {
+        title = "Your private contributions";
+        const mine = state.feed.filter(x => x.alias === "Nebula Finch");
+        body = mine.length ? mine.map(x => `<div class="reply"><strong>${esc(x.title)}</strong><p>${esc(x.type)} Â· Only visible to you in this prototype</p></div>`).join("") : `<div class="empty">You have not created anything in this browser yet.</div>`;
+      }
+      if (kind === "reports") {
+        title = "Report receipts";
+        body = state.reports.length ? state.reports.map(r => `<div class="reply"><strong>${esc(r.item)}</strong><p>${esc(r.time)} Â· Demo report saved locally.</p></div>`).join("") : `<div class="empty">No reports yet.</div>`;
+      }
+      if (kind === "reset") {
+        title = "Reset prototype";
+        body = `<p>This removes local demo posts, votes, answers, joined communities and settings from this browser.</p><button class="btn danger" id="confirmReset">Reset local data</button>`;
+      }
+      $("#detailTitle").textContent = title;
+      $("#detailBody").innerHTML = body;
+      openOverlay("#detailOverlay");
+    }
+
+    document.addEventListener("click", e => {
+      const route = e.target.closest("[data-route]")?.dataset.route;
+      if (route) {
+        e.preventDefault();
+        routeTo(route);
+        return;
+      }
+
+      const openType = e.target.closest("[data-open-compose]")?.dataset.openCompose;
+      if (openType) {
+        openCompose(openType);
+        return;
+      }
+
+      const composeTab = e.target.closest("[data-compose-type]")?.dataset.composeType;
+      if (composeTab) {
+        openCompose(composeTab);
+        return;
+      }
+
+      if (e.target.closest("[data-close]")) {
+        closeOverlays();
+        return;
+      }
+
+      if (e.target.closest("[data-close-drawer]") || e.target.id === "drawerBackdrop") {
+        closeDrawer();
+        return;
+      }
+
+      const like = e.target.closest("[data-like]")?.dataset.like;
+      if (like) {
+        const item = findFeed(like);
+        item.liked = !item.liked;
+        item.likes += item.liked ? 1 : -1;
+        saveState();
+        renderFeed();
+        return;
+      }
+
+      const save = e.target.closest("[data-save]")?.dataset.save;
+      if (save) {
+        const item = findFeed(save);
+        item.saved = !item.saved;
+        saveState();
+        renderFeed();
+        showToast(item.saved ? "Saved privately." : "Removed from saved.");
+        return;
+      }
+
+      const openThreadId = e.target.closest("[data-open-thread]")?.dataset.openThread;
+      if (openThreadId) {
+        openThread(openThreadId);
+        return;
+      }
+
+      const addReply = e.target.closest("[data-add-reply]")?.dataset.addReply;
+      if (addReply) {
+        const text = $("#threadReply").value.trim();
+        if (!text) return showToast("Write a reply first.");
+        findFeed(addReply).replies.push({ alias: "Nebula Finch", text });
+        saveState();
+        renderAll();
+        openThread(addReply);
+        showToast("Anonymous reply posted.");
+        return;
+      }
+
+      const report = e.target.closest("[data-report]")?.dataset.report;
+      if (report) {
+        const item = findFeed(report);
+        state.reports.push({ item: item.title, time: new Date().toLocaleString() });
+        saveState();
+        showToast("Report receipt saved locally.");
+        return;
+      }
+
+      const share = e.target.closest("[data-share]")?.dataset.share;
+      if (share) {
+        showToast("Share link copied in demo mode. Campus access is still required.");
+        return;
+      }
+
+      const voteBtn = e.target.closest("[data-vote]");
+      if (voteBtn) {
+        vote(voteBtn.dataset.vote, voteBtn.dataset.collection, voteBtn.dataset.option);
+        return;
+      }
+
+      const community = e.target.closest("[data-join-community]")?.dataset.joinCommunity;
+      if (community) {
+        const c = state.communities.find(x => x.id === community);
+        c.joined = !c.joined;
+        saveState();
+        renderCommunities();
+        showToast(c.joined ? `Joined ${c.name}.` : `Left ${c.name}.`);
+        return;
+      }
+
+      const roomId = e.target.closest("[data-join-room]")?.dataset.joinRoom;
+      if (roomId) {
+        openRoom(roomId);
+        return;
+      }
+
+      const roomAction = e.target.closest("[data-room-action]")?.dataset.roomAction;
+      if (roomAction) {
+        const room = state.rooms[0];
+        if (roomAction === "leave") { clearTimeout(roomState.timer); closeOverlays(); }
+        if (roomAction === "hand") {
+          roomState.hand = !roomState.hand;
+        roomState.approved = false;
+        roomState.mic = false;
+        clearTimeout(roomState.timer);
+        const current = roomState;
+        if (roomState.hand) current.timer = setTimeout(() => {
+          if (!$("#roomOverlay").classList.contains("open") || current !== roomState) return;
+          current.approved = true;
+          $("#roomStageDesc").textContent = "Host approved your request. You can turn your mic on.";
+          showToast("Host approved your request to speak.");
+        }, 2200);
+          $("#roomStageDesc").textContent = roomState.hand ? "Hand raised. Host approval is required before speaking." : "You are listening anonymously with mic off.";
+          renderRoomStage(room);
+        }
+        if (roomAction === "mic") {
+          if (!roomState.approved && !roomState.mic) {
+          showToast("Raise your hand and wait for host approval first.");
+          return;
+        }
+        roomState.mic = !roomState.mic;
+          $("#roomStageDesc").textContent = roomState.mic ? "Mic is on for Nebula Finch. Your real profile is still hidden." : "Mic turned off.";
+          renderRoomStage(room);
+        }
+        if (roomAction === "report") showToast("Live Room report receipt saved locally.");
+        return;
+      }
+
+      const openQuestionId = e.target.closest("[data-open-question]")?.dataset.openQuestion;
+      if (openQuestionId) {
+        openQuestion(openQuestionId);
+        return;
+      }
+
+      const submitAnswer = e.target.closest("[data-submit-answer]")?.dataset.submitAnswer;
+      if (submitAnswer) {
+        const text = $("#answerText").value.trim();
+        if (!text) return showToast("Write an answer first.");
+        const q = state.questions.find(x => x.id === submitAnswer);
+        q.answers.push({ alias: "Nebula Finch", text });
+        saveState();
+        renderAll();
+        openQuestion(submitAnswer);
+        showToast("Anonymous answer submitted.");
+        return;
+      }
+
+      const saveQ = e.target.closest("[data-save-question]")?.dataset.saveQuestion;
+      if (saveQ) {
+        const q = state.questions.find(x => x.id === saveQ);
+        q.saved = !q.saved;
+        saveState();
+        renderQA();
+        showToast(q.saved ? "Question saved privately." : "Removed from saved.");
+        return;
+      }
+
+      if (e.target.closest("[data-filter-unanswered]")) {
+        qaOnlyUnanswered = !qaOnlyUnanswered;
+        renderQA();
+        showToast(qaOnlyUnanswered ? "Showing unanswered questions." : "Showing all questions.");
+        return;
+      }
+
+      if (e.target.closest("[data-remind]")) {
+        showToast("Reminder set in demo mode.");
+        return;
+      }
+
+      const panel = e.target.closest("[data-profile-panel]")?.dataset.profilePanel;
+      if (panel) {
+        openProfilePanel(panel);
+        return;
+      }
+
+      if (e.target.id === "confirmReset") {
+        localStorage.removeItem("hushPrototype");
+        state = structuredClone(defaults);
+        closeOverlays();
+        renderAll();
+        routeTo("home");
+        showToast("Prototype reset.");
+      }
+    });
+
+    $("#composeForm").addEventListener("submit", submitCompose);
+
+    $("#globalSearch").addEventListener("input", renderFeed);
+
+    $("#feedTabs").addEventListener("click", e => {
+      const filter = e.target.closest("[data-feed-filter]")?.dataset.feedFilter;
+      if (!filter) return;
+      state.feedFilter = filter;
+      $$("#feedTabs .tab").forEach(t => t.classList.toggle("active", t.dataset.feedFilter === filter));
+      renderFeed();
+    });
+
+    $("#exploreSearch").addEventListener("input", e => {
+      const q = e.target.value.toLowerCase().trim();
+      $$("#exploreGrid article").forEach(card => {
+        card.style.display = card.dataset.search.includes(q) || card.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    });
+
+    $("#themeBtn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      renderAll();
+      showToast(`${state.theme === "dark" ? "Dark" : "Light"} mode enabled.`);
+    });
+
+    $("#messageBtn").addEventListener("click", () => openDrawer("messages"));
+    $("#notifyBtn").addEventListener("click", () => openDrawer("notifications"));
+    $("#campusBtn").addEventListener("click", () => showToast("Campus switcher is a frontend demo."));
+
+    $("#publicProfileToggle").addEventListener("change", e => {
+      state.settings.publicProfile = e.target.checked;
+      saveState();
+      showToast(e.target.checked ? "Public profile enabled." : "Public profile disabled.");
+    });
+
+    $("#privatePreviewToggle").addEventListener("change", e => {
+      state.settings.privatePreview = e.target.checked;
+      saveState();
+      showToast("Notification preview preference saved.");
+    });
+
+    $("#onlineToggle").addEventListener("change", e => {
+      state.settings.online = e.target.checked;
+      saveState();
+      showToast("Online status preference saved.");
+    });
+
+    $("#previewPrivacyBtn").addEventListener("click", () => {
+      $("#detailTitle").textContent = "What another student can see";
+      $("#detailBody").innerHTML = `
+        <div class="empty">
+          Other students can see your room-specific alias, anonymous post alias and optional public profile only if you enable it. They cannot see your real name, verification evidence, votes, saved items or anonymous activity history.
+        </div>
+      `;
+      openOverlay("#detailOverlay");
+    });
+
+    $("#editProfileBtn").addEventListener("click", () => showToast("Profile editor would open here in the full app."));
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeOverlays();
+        closeDrawer();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

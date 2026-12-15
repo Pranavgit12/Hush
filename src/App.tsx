@@ -7,22 +7,35 @@ import { EntryEditorPage } from "./pages/EntryEditorPage";
 import { JournalHistoryPage } from "./pages/JournalHistoryPage";
 import { LandingPage } from "./pages/LandingPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { DiscoveryProvider } from "./contexts/DiscoveryContext";
+import { RoomsPage, SearchPage, ReelsPage, ProfilePage } from "./pages/DiscoveryPages";
+import { InboxPage } from "./pages/InboxPage";
+import { InboxProvider } from "./contexts/InboxContext";
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/app" element={<AppShell />}>
-        <Route index element={<DashboardPage />} />
-        <Route path="journal" element={<JournalHistoryPage />} />
-        <Route path="journal/new" element={<EntryEditorPage />} />
-        <Route path="journal/:entryId/edit" element={<EntryEditorPage />} />
-        <Route path="journal/:entryId" element={<EntryDetailPage />} />
-        <Route path="settings" element={<SettingsPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-      <Route path="*" element={<LandingPage />} />
-    </Routes>
+    <InboxProvider>
+      <DiscoveryProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/app" element={<AppShell />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="room" element={<RoomsPage />} />
+            <Route path="search" element={<SearchPage />} />
+            <Route path="reels" element={<ReelsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="inbox" element={<InboxPage />} />
+            <Route path="journal" element={<JournalHistoryPage />} />
+            <Route path="journal/new" element={<EntryEditorPage />} />
+            <Route path="journal/:entryId/edit" element={<EntryEditorPage />} />
+            <Route path="journal/:entryId" element={<EntryDetailPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          <Route path="*" element={<LandingPage />} />
+        </Routes>
+      </DiscoveryProvider>
+    </InboxProvider>
   );
 }
 
