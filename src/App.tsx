@@ -1,17 +1,22 @@
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
+import { AuthExperience, GoogleAuthCallback } from "./components/auth/AuthExperience";
 import { JournalProvider } from "./contexts/JournalContext";
+import { HushThemeProvider } from "./contexts/HushThemeContext";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EntryDetailPage } from "./pages/EntryDetailPage";
 import { EntryEditorPage } from "./pages/EntryEditorPage";
 import { JournalHistoryPage } from "./pages/JournalHistoryPage";
 import { LandingPage } from "./pages/LandingPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { FeedPage } from "./pages/FeedPage";
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/auth" element={<AuthExperience />} />
+      <Route path="/auth/callback" element={<GoogleAuthCallback />} />
       <Route path="/app" element={<AppShell />}>
         <Route index element={<DashboardPage />} />
         <Route path="journal" element={<JournalHistoryPage />} />
@@ -21,6 +26,7 @@ export function AppRoutes() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+      <Route path="/feed" element={<FeedPage />} />
       <Route path="*" element={<LandingPage />} />
     </Routes>
   );
@@ -28,11 +34,13 @@ export function AppRoutes() {
 
 export function App() {
   return (
-    <BrowserRouter>
-      <JournalProvider>
-        <AppRoutes />
-      </JournalProvider>
-    </BrowserRouter>
+    <HushThemeProvider>
+      <BrowserRouter>
+        <JournalProvider>
+          <AppRoutes />
+        </JournalProvider>
+      </BrowserRouter>
+    </HushThemeProvider>
   );
 }
 
