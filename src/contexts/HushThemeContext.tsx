@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type PropsWithChildren } fro
 import { HushThemeContext, type ActiveTheme, type HushThemePreference } from "./hush-theme-context";
 
 const STORAGE_KEY = "hush:theme:v1";
+const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 function readPreference(): HushThemePreference {
   try {
@@ -13,17 +14,29 @@ function readPreference(): HushThemePreference {
   return "system";
 }
 
+function getMediaQuery(): MediaQueryList | null {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return null;
+  try {
+    return window.matchMedia(DARK_QUERY);
+  } catch {
+    return null;
+  }
+}
+
 function getSystemTheme(): ActiveTheme {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const media = getMediaQuery();
+  if (!media) return "dark";
+  return media.matches ? "dark" : "light";
 }
 
 export function HushThemeProvider({ children }: PropsWithChildren) {
-  const [preference, setPreferenceState] = useState(readPreference);
+  const [preference, setPreferenceState] = useState<HushThemePreference>(readPreference);
   const [systemTheme, setSystemTheme] = useState<ActiveTheme>(getSystemTheme);
   const [saveError, setSaveError] = useState("");
   const activeTheme = preference === "system" ? systemTheme : preference;
 
   const setPreference = useCallback((nextPreference: HushThemePreference) => {
+    if (nextPreference !== "system" && nextPreference !== "light" && nextPreference !== "dark") return;
     setPreferenceState(nextPreference);
     try {
       window.localStorage.setItem(STORAGE_KEY, nextPreference);
@@ -34,10 +47,15 @@ export function HushThemeProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const media = getMediaQuery();
+    if (!media) return;
     const updateSystemTheme = (event: MediaQueryListEvent) => setSystemTheme(event.matches ? "dark" : "light");
-    media.addEventListener("change", updateSystemTheme);
-    return () => media.removeEventListener("change", updateSystemTheme);
+    if (typeof media.addEventListener === "function") {
+      media.addEventListener("change", updateSystemTheme);
+      return () => media.removeEventListener("change", updateSystemTheme);
+    }
+    media.addListener(updateSystemTheme);
+    return () => media.removeListener(updateSystemTheme);
   }, []);
 
   useEffect(() => {

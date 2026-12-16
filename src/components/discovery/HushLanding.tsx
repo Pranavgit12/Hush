@@ -1,289 +1,210 @@
-import { ArrowDown, ArrowRight, Clock3, Flame, Heart, MapPin, Menu, MessageCircle, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { AuthWelcomeCard, HushLogo, ParticleAnimation } from "../auth/AuthExperience";
-import { ThemeSelector } from "../ThemeSelector";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { AuthenticationCard } from "../AuthenticationCard";
+import { FloatingPostCards } from "../FloatingPostCards";
+import { HushLogo, ParticleAnimation } from "../HushBrand";
+import { LandingNav } from "../LandingNav";
+import { LegalDialog, type LegalDocumentKind } from "../LegalDialog";
+import { PostCard } from "../PostCard";
 import { spotlightPosts } from "../../data/spotlightPosts";
 import { getGoogleAuthUrl, spotlightReturnTo } from "../../utils/authNavigation";
 import "./discovery.css";
+
+type AuthMode = "login" | "signup" | "phone";
 
 export function HushLanding() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const focusPost = searchParams.get("focus");
-  const [googleError, setGoogleError] = useState("");
   const focusedPost = focusPost && spotlightPosts.some((post) => post.id === focusPost) ? focusPost : "";
+  const [googleError, setGoogleError] = useState("");
+  const [legalDocument, setLegalDocument] = useState<LegalDocumentKind | null>(null);
+  const closeLegal = useCallback(() => setLegalDocument(null), []);
 
   useEffect(() => {
     if (!focusedPost) return;
     const frame = window.requestAnimationFrame(() => {
+      const reducedMotion = typeof window.matchMedia === "function"
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById(`spotlight-${focusedPost}`)?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        behavior: reducedMotion ? "auto" : "smooth",
         block: "center",
       });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [focusedPost]);
 
-  function requireAuth(postId?: string, mode: "login" | "signup" | "phone" = "signup") {
+  const requireAuth = useCallback((postId?: string, mode: AuthMode = "signup") => {
     const returnTo = spotlightReturnTo(postId);
     const params = new URLSearchParams({ returnTo });
     if (mode === "phone") params.set("method", "phone");
     else params.set("mode", mode);
     navigate(`/auth?${params.toString()}`);
-  }
+  }, [navigate]);
 
-  function beginGoogleSignIn() {
+  const beginGoogleSignIn = useCallback(() => {
     setGoogleError("");
     const url = getGoogleAuthUrl(spotlightReturnTo());
     if (!url) {
-      setGoogleError("Google sign-in isn’t configured yet. Connect your Google OAuth provider to continue.");
+      setGoogleError("Google sign-in isn’t configured yet. Ask your HUSH administrator to connect Google OAuth.");
       return;
     }
     window.location.assign(url);
-  }
+  }, []);
+
+  const openPost = useCallback((postId: string) => requireAuth(postId, "signup"), [requireAuth]);
+  const openSignup = useCallback(() => requireAuth(undefined, "signup"), [requireAuth]);
+  const openLogin = useCallback(() => requireAuth(undefined, "login"), [requireAuth]);
 
   return (
-    <main className="discovery-page">
-      <HushNavbar onStart={() => requireAuth()} />
-      <HushHero
-        error={googleError}
-        onGoogle={beginGoogleSignIn}
-        onPhone={() => requireAuth(undefined, "phone")}
-        onLogin={() => requireAuth(undefined, "login")}
-        onSignup={() => requireAuth()}
-        onRequireAuth={(postId) => requireAuth(postId)}
-        focusedPost={focusedPost}
-      />
-      <FeedPreviewSection onEnter={() => requireAuth()} />
-      <HowItWorks />
-      <CommunitySafety />
-      <FinalCTA onEnter={() => requireAuth()} />
-      <HushFooter />
-    </main>
+    <div className="discovery-page">
+      <LandingNav onLogin={openLogin} onGetStarted={openSignup} />
+      <main>
+        <HushHero
+          error={googleError}
+          focusedPost={focusedPost}
+          onGoogle={beginGoogleSignIn}
+          onLogin={openLogin}
+          onOpenLegal={setLegalDocument}
+          onOpenPost={openPost}
+          onPhone={() => requireAuth(undefined, "phone")}
+          onSignup={openSignup}
+        />
+        <ExploreSection onOpenPost={openPost} onSignup={openSignup} />
+        <HowItWorks />
+        <CommunitySafety />
+        <FinalCTA onSignup={openSignup} />
+      </main>
+      <HushFooter onLogin={openLogin} onOpenLegal={setLegalDocument} />
+      <LegalDialog kind={legalDocument} onClose={closeLegal} />
+    </div>
   );
 }
 
-export function HushNavbar({ onStart }: { onStart: () => void }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  function closeMenu() {
-    setMenuOpen(false);
-  }
-
-  return (
-    <header className="hush-navbar">
-      <div className="navbar-inner">
-        <HushLogo />
-        <nav className={`desktop-navigation${menuOpen ? " navigation-open" : ""}`} aria-label="Main navigation">
-          <a href="/#spotlight" onClick={closeMenu}>Explore</a>
-          <a href="/#how-it-works" onClick={closeMenu}>About</a>
-          <Link to="/auth?mode=login" onClick={closeMenu}>Log in</Link>
-          <ThemeSelector />
-          <button type="button" className="nav-cta" onClick={() => { closeMenu(); onStart(); }}>Get Started <ArrowRight size={15} aria-hidden="true" /></button>
-        </nav>
-        <button
-          type="button"
-          className="mobile-menu-toggle"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
-        </button>
-      </div>
-      <nav id="mobile-navigation" className={`mobile-navigation${menuOpen ? " is-open" : ""}`} aria-label="Mobile navigation" aria-hidden={!menuOpen}>
-        <a href="/#spotlight" onClick={closeMenu}>Explore</a>
-        <a href="/#how-it-works" onClick={closeMenu}>About</a>
-        <Link to="/auth?mode=login" onClick={closeMenu}>Log in</Link>
-        <ThemeSelector />
-        <button type="button" onClick={() => { closeMenu(); onStart(); }}>Get Started <ArrowRight size={15} aria-hidden="true" /></button>
-      </nav>
-    </header>
-  );
-}
-
-export function HushHero({ onPhone, onGoogle, onLogin, onSignup, onRequireAuth, focusedPost, error }: {
+function HushHero({ onPhone, onGoogle, onLogin, onSignup, onOpenPost, onOpenLegal, focusedPost, error }: {
   onPhone: () => void;
   onGoogle: () => void;
   onLogin: () => void;
   onSignup: () => void;
-  onRequireAuth: (postId?: string) => void;
+  onOpenPost: (postId: string) => void;
+  onOpenLegal: (document: LegalDocumentKind) => void;
   focusedPost: string;
   error: string;
 }) {
   return (
-    <section className="discovery-hero">
+    <section className="discovery-hero" aria-labelledby="hero-title">
       <div className="hero-story">
-        <HushLogo />
-        <div className="hero-story-copy">
-          <span className="story-eyebrow"><span aria-hidden="true" /> YOUR CAMPUS, UNCENSORED</span>
-          <h1>Your campus.<br />Your secrets.<br />Your stories.</h1>
-          <p>Everything happening on campus, without the pressure of revealing who you are.</p>
+        <div className="hero-topline">
+          <HushLogo className="hero-logo" />
+          <span className="hero-live"><span aria-hidden="true" /> Campus feed preview</span>
         </div>
-        <FloatingPostCards onRequireAuth={onRequireAuth} focusedPost={focusedPost} compact />
+
+        <div className="hero-story-copy">
+          <span className="story-eyebrow"><span aria-hidden="true" /> YOUR CAMPUS, UNCENSORED.</span>
+          <h1 id="hero-title">Your campus.<br />Your voice.</h1>
+          <p className="hero-tagline">Your identity stays yours.</p>
+          <p className="hero-description">Speak freely, connect anonymously, and discover what your campus is really talking about.</p>
+        </div>
+
+        <FloatingPostCards onOpen={onOpenPost} focusedPost={focusedPost} />
+
         <div className="hero-story-bottom">
           <ParticleAnimation />
-          <a className="hero-scroll" href="#feed-preview">A window into campus life <ArrowDown size={14} aria-hidden="true" /></a>
+          <a className="hero-scroll" href="#explore">
+            A window into campus life <ArrowDown size={14} aria-hidden="true" />
+          </a>
         </div>
       </div>
+
       <div className="hero-auth">
-        <div className="auth-card discovery-auth-card">
-          <AuthWelcomeCard
-            error={error}
-            onGoogle={onGoogle}
-            onPhone={onPhone}
-            onLogin={onLogin}
-            onSignup={onSignup}
-          />
-        </div>
+        <AuthenticationCard
+          error={error}
+          onGoogle={onGoogle}
+          onLogin={onLogin}
+          onOpenLegal={onOpenLegal}
+          onPhone={onPhone}
+          onSignup={onSignup}
+        />
         <p className="hero-auth-caption">Made for your campus. Built around your privacy.</p>
       </div>
     </section>
   );
 }
 
-export function FloatingPostCards({ onRequireAuth, focusedPost, compact = false }: {
-  onRequireAuth: (postId?: string) => void;
-  focusedPost: string;
-  compact?: boolean;
+const exploreCategories = ["All", ...Array.from(new Set(spotlightPosts.map((post) => post.category)))];
+
+function ExploreSection({ onOpenPost, onSignup }: {
+  onOpenPost: (postId: string) => void;
+  onSignup: () => void;
 }) {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const visiblePosts = activeCategory === "All"
+    ? spotlightPosts
+    : spotlightPosts.filter((post) => post.category === activeCategory);
+
   return (
-    <div className={`floating-posts${compact ? " floating-posts--hero" : ""}`} id="spotlight" aria-label="Fictional campus post previews">
-      <div className="floating-post-track">
-        {spotlightPosts.map((post, index) => (
-          <FloatingPostCard
-            key={post.id}
-            index={index}
-            isFocused={focusedPost === post.id}
-            onRequireAuth={onRequireAuth}
-            post={post}
-          />
+    <section className="explore-section content-width" id="explore" aria-labelledby="explore-title">
+      <div className="explore-header">
+        <div>
+          <span className="section-eyebrow">EXPLORE HUSH</span>
+          <h2 id="explore-title">A window into campus life.</h2>
+          <p>Pick a corner of campus and see what people are quietly saying.</p>
+        </div>
+        <button className="auth-primary explore-enter" type="button" onClick={onSignup}>
+          Get Started <ArrowRight size={16} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="explore-categories" role="group" aria-label="Filter sample posts by category">
+        {exploreCategories.map((category) => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={activeCategory === category}
+            className={activeCategory === category ? "active" : ""}
+            onClick={() => setActiveCategory(category)}
+          >
+            {category}
+          </button>
         ))}
       </div>
-    </div>
-  );
-}
 
-function FloatingPostCard({ post, index, isFocused, onRequireAuth }: {
-  post: (typeof spotlightPosts)[number];
-  index: number;
-  isFocused: boolean;
-  onRequireAuth: (postId?: string) => void;
-}) {
-  const TagIcon = post.icon;
-  return (
-    <article
-      className={`float-post-card float-post-card--${post.id}${isFocused ? " is-focused" : ""}`}
-      id={`spotlight-${post.id}`}
-      style={{ "--post-index": index } as React.CSSProperties}
-    >
-      <button
-        className="post-open"
-        type="button"
-        onClick={() => onRequireAuth(post.id)}
-        aria-label={`Open ${post.category}: ${post.title}`}
-      />
-      <div className="float-post-motion">
-        <div className="post-card-header">
-          <span className={`post-avatar post-avatar--${post.mood}`} aria-hidden="true">{post.username.slice(-3, -2)}</span>
-          <span className="post-author">
-            <strong>{post.username}</strong>
-            {post.department && <small>{post.department} · Campus feed</small>}
-          </span>
-          <time>{post.time}</time>
-        </div>
-        <div className="post-card-category">
-          <span>{TagIcon && <TagIcon size={13} aria-hidden="true" />} {post.category}</span>
-          {post.hot && <span className="post-hot"><Flame size={12} aria-hidden="true" /> HOT</span>}
-        </div>
-        {post.id === "room-search" && <p className="post-location"><MapPin size={13} aria-hidden="true" /> Near campus <span>·</span> ₹5–7k</p>}
-        <p className="post-card-copy">{post.title}</p>
-        <div className="post-card-footer">
-          <span><Heart size={14} aria-hidden="true" /> {post.likes}</span>
-          <span><MessageCircle size={14} aria-hidden="true" /> {post.comments}</span>
-          <span className="post-sample"><Clock3 size={11} aria-hidden="true" /> SAMPLE</span>
-        </div>
+      <div className="explore-posts" aria-live="polite">
+        {visiblePosts.map((post, index) => (
+          <PostCard key={post.id} post={post} index={index} onOpen={onOpenPost} />
+        ))}
       </div>
-    </article>
-  );
-}
-
-export function FeedPreviewSection({ onEnter }: { onEnter: () => void }) {
-  const [activeCategory, setActiveCategory] = useState("Trending");
-  const categories = ["Trending", "Confessions", "Crushes", "Campus Tea", "Rants", "Questions", "Unpopular Opinions"];
-
-  return (
-    <section className="feed-preview-section content-width" id="feed-preview" aria-labelledby="feed-preview-title">
-      <div className="feed-preview-copy">
-        <span className="section-eyebrow">A SMALL WINDOW INTO HUSH</span>
-        <h2 id="feed-preview-title">There’s more happening<br />on your campus.</h2>
-        <p>Six fictional samples. A whole campus of stories waiting when you join.</p>
-        <button className="auth-primary feed-enter-button" type="button" onClick={onEnter}>Enter HUSH <ArrowRight size={16} aria-hidden="true" /></button>
-      </div>
-      <div className="feed-preview-categories" aria-label="Feed categories">
-        <p>Find your corner of the conversation</p>
-        <div>
-          {categories.map((category) => (
-            <button
-              aria-pressed={activeCategory === category}
-              className={activeCategory === category ? "active" : ""}
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              type="button"
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-        <span className="category-selection" role="status">Browsing {activeCategory.toLowerCase()}.</span>
-      </div>
+      <p className="explore-disclaimer">Fictional demonstration posts, not actual student submissions.</p>
     </section>
   );
 }
 
 export function HowItWorks() {
   return (
-    <section className="how-section" id="how-it-works" aria-labelledby="how-title">
+    <section className="how-section" id="about" aria-labelledby="about-title">
       <div className="content-width">
         <div className="how-heading">
           <span className="section-eyebrow">A DIFFERENT KIND OF SOCIAL</span>
-          <h2 id="how-title">The conversation,<br /><span>without the spotlight.</span></h2>
+          <h2 id="about-title">The conversation,<br /><span>without the spotlight.</span></h2>
         </div>
         <div className="how-grid">
           <article className="how-item">
             <span className="how-number">01</span>
-            <h3>Speak Freely</h3>
-            <p>Share thoughts without attaching your public identity.</p>
+            <h3>Speak freely</h3>
+            <p>Share what you actually think without attaching your name to it.</p>
           </article>
           <article className="how-item">
             <span className="how-number">02</span>
-            <h3>Find Your People</h3>
-            <p>Discover conversations happening around your campus.</p>
+            <h3>Find your people</h3>
+            <p>Follow the confessions, jokes and questions moving through your campus.</p>
           </article>
           <article className="how-item">
             <span className="how-number">03</span>
-            <h3>Join the Conversation</h3>
-            <p>Connect through posts, communities and live audio rooms.</p>
+            <h3>Stay unknown</h3>
+            <p>Your real identity is never shown on posts — only your anonymous name.</p>
           </article>
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function FinalCTA({ onEnter }: { onEnter: () => void }) {
-  return (
-    <section className="final-cta">
-      <div className="final-cta-inner">
-        <span className="section-eyebrow">YOUR PEOPLE ARE HERE</span>
-        <h2>Your campus has<br />a lot to say.</h2>
-        <p>Maybe it’s time you heard it.</p>
-        <button className="auth-primary final-cta-button" type="button" onClick={onEnter}>
-          Enter HUSH <ArrowRight size={17} aria-hidden="true" />
-        </button>
-        <div className="cta-particles" aria-hidden="true"><ParticleAnimation /></div>
       </div>
     </section>
   );
@@ -292,19 +213,52 @@ export function FinalCTA({ onEnter }: { onEnter: () => void }) {
 export function CommunitySafety() {
   return (
     <section className="community-safety content-width" aria-labelledby="community-safety-title">
-      <span className="section-eyebrow">ANONYMITY WITH CARE</span>
-      <h2 id="community-safety-title">Anonymous doesn’t mean consequence-free.</h2>
-      <p>HUSH is for honest campus conversation—not doxxing, private information, targeted harassment, or allegations about identifiable people. Protect each other’s privacy.</p>
+      <div>
+        <span className="section-eyebrow">ANONYMITY WITH CARE</span>
+        <h2 id="community-safety-title">Anonymous doesn’t mean consequence-free.</h2>
+        <p>HUSH is for honest campus conversation — not doxxing, private information, targeted harassment, or allegations about identifiable people. Protect each other’s privacy.</p>
+      </div>
+      <p className="safety-principle"><span aria-hidden="true">✳</span> Your identity is yours. Always.</p>
     </section>
   );
 }
 
-export function HushFooter() {
+export function FinalCTA({ onSignup }: { onSignup: () => void }) {
+  return (
+    <section className="final-cta">
+      <div className="final-cta-inner">
+        <span className="section-eyebrow">YOUR PEOPLE ARE HERE</span>
+        <h2>Your campus has<br />a lot to say.</h2>
+        <p>Maybe it’s time you heard it.</p>
+        <button className="auth-primary final-cta-button" type="button" onClick={onSignup}>
+          Get Started <ArrowRight size={17} aria-hidden="true" />
+        </button>
+        <div className="cta-particles" aria-hidden="true"><ParticleAnimation /></div>
+      </div>
+    </section>
+  );
+}
+
+export function HushFooter({ onLogin, onOpenLegal }: {
+  onLogin: () => void;
+  onOpenLegal: (document: LegalDocumentKind) => void;
+}) {
   return (
     <footer className="hush-footer">
-      <HushLogo />
-      <span>Your campus. Your voice. Your identity stays yours.</span>
-      <a href="/#spotlight">Explore HUSH <ArrowRight size={14} aria-hidden="true" /></a>
+      <div className="hush-footer-inner">
+        <div className="hush-footer-brand">
+          <HushLogo />
+          <span>Your campus. Your voice. Your identity stays yours.</span>
+        </div>
+        <nav className="hush-footer-links" aria-label="Footer navigation">
+          <a href="#explore">Explore</a>
+          <a href="#about">About</a>
+          <button type="button" onClick={onLogin}>Log in</button>
+          <button type="button" onClick={() => onOpenLegal("terms")}>Terms</button>
+          <button type="button" onClick={() => onOpenLegal("privacy")}>Privacy</button>
+        </nav>
+      </div>
+      <p className="hush-footer-note">Posts shown are fictional demonstrations, not actual student submissions. © 2026 HUSH.</p>
     </footer>
   );
 }

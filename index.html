@@ -6,6 +6,20 @@
     <meta name="theme-color" content="#080808" />
     <meta name="description" content="Your campus. Your voice. Your identity stays yours. Speak freely and connect anonymously on HUSH." />
     <title>HUSH — Your campus. Your voice.</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("hush:theme:v1");
+          var prefersDark = typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = stored === "light" || stored === "dark" ? stored : prefersDark ? "dark" : "light";
+          var root = document.documentElement;
+          root.dataset.hushTheme = theme;
+          root.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.dataset.hushTheme = "dark";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

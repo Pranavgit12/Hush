@@ -36,6 +36,76 @@
   --shadow: 0 16px 48px rgba(0, 0, 0, .18);
 }
 
+/* HUSH landing & authentication design tokens */
+:root {
+  --hush-bg: #080808;
+  --hush-bg-elevated: #0c0c0c;
+  --hush-surface: #111111;
+  --hush-surface-2: #161616;
+  --hush-surface-3: #1c1c1c;
+  --hush-text: #f5f5f2;
+  --hush-text-soft: #cfcfc9;
+  --hush-muted: #92928d;
+  --hush-faint: #6b6b66;
+  --hush-line: #252525;
+  --hush-line-soft: #1b1b1b;
+  --hush-line-strong: #3a3a3a;
+  --hush-inverse: #f5f5f2;
+  --hush-inverse-text: #0b0b0b;
+  --hush-inverse-hover: #ffffff;
+  --hush-social-bg: #151515;
+  --hush-social-hover: #1d1d1d;
+  --hush-input-bg: #0c0c0c;
+  --hush-focus: #f5f5f2;
+  --hush-danger: #f09a91;
+  --hush-shadow-card: 0 30px 80px rgba(0, 0, 0, .55);
+  --hush-shadow-post: 0 18px 48px rgba(0, 0, 0, .45);
+  --hush-shadow-post-hover: 0 28px 70px rgba(0, 0, 0, .65);
+  --hush-particle: #e8e8e0;
+  --hush-particle-line: .12;
+  --hush-particle-dot: .62;
+  --hush-backdrop: rgba(8, 8, 8, .82);
+  --hush-glow: rgba(255, 255, 255, .05);
+  --hush-dot-glow: rgba(255, 255, 255, .35);
+}
+
+html[data-hush-theme="light"] {
+  --hush-bg: #f5f4f0;
+  --hush-bg-elevated: #efeee8;
+  --hush-surface: #fffefa;
+  --hush-surface-2: #f7f6f1;
+  --hush-surface-3: #efeee8;
+  --hush-text: #171715;
+  --hush-text-soft: #33332f;
+  --hush-muted: #686862;
+  --hush-faint: #8b8b85;
+  --hush-line: #e2e0d8;
+  --hush-line-soft: #eceae3;
+  --hush-line-strong: #cfcdc5;
+  --hush-inverse: #171715;
+  --hush-inverse-text: #fbfaf7;
+  --hush-inverse-hover: #000000;
+  --hush-social-bg: #f8f7f3;
+  --hush-social-hover: #efeee8;
+  --hush-input-bg: #fbfaf7;
+  --hush-focus: #171715;
+  --hush-danger: #a8433a;
+  --hush-shadow-card: 0 30px 70px rgba(35, 32, 24, .12);
+  --hush-shadow-post: 0 18px 40px rgba(35, 32, 24, .10);
+  --hush-shadow-post-hover: 0 26px 56px rgba(35, 32, 24, .16);
+  --hush-particle: #1b1b19;
+  --hush-particle-line: .10;
+  --hush-particle-dot: .36;
+  --hush-backdrop: rgba(245, 244, 240, .82);
+  --hush-glow: rgba(20, 20, 18, .035);
+  --hush-dot-glow: rgba(20, 20, 18, .16);
+}
+
+html[data-hush-theme="dark"]:has(.discovery-page),
+html[data-hush-theme="dark"]:has(.hush-auth) { background: #080808; }
+html[data-hush-theme="light"]:has(.discovery-page),
+html[data-hush-theme="light"]:has(.hush-auth) { background: #f5f4f0; }
+
 * { box-sizing: border-box; }
 html { min-width: 320px; background: var(--page); scroll-behavior: smooth; }
 body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--page); color: var(--ink); }

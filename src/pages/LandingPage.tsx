@@ -1,5 +1,5 @@
-import { AuthExperience } from "../components/auth/AuthExperience";
+import { HushLanding } from "../components/discovery/HushLanding";
 
 export function LandingPage() {
-  return <AuthExperience />;
+  return <HushLanding />;
 }
