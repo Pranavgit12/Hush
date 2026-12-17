@@ -22,7 +22,7 @@ export function sanitizeReturnTo(value: string | null) {
 }
 
 export function getGoogleAuthUrl(returnTo: string) {
-  const configuredUrl = import.meta.env.VITE_GOOGLE_AUTH_URL;
+  const configuredUrl = process.env.NEXT_PUBLIC_GOOGLE_AUTH_URL;
   if (!configuredUrl) return null;
 
   try {

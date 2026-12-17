@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { AuthenticationCard } from "../AuthenticationCard";
 import { FloatingPostCards } from "../FloatingPostCards";
 import { HushLogo, ParticleAnimation } from "../HushBrand";
@@ -14,7 +14,6 @@ import "./discovery.css";
 type AuthMode = "login" | "signup" | "phone";
 
 export function HushLanding() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const focusPost = searchParams.get("focus");
   const focusedPost = focusPost && spotlightPosts.some((post) => post.id === focusPost) ? focusPost : "";
@@ -40,8 +39,8 @@ export function HushLanding() {
     const params = new URLSearchParams({ returnTo });
     if (mode === "phone") params.set("method", "phone");
     else params.set("mode", mode);
-    navigate(`/auth?${params.toString()}`);
-  }, [navigate]);
+    window.location.assign(`/auth?${params.toString()}`);
+  }, []);
 
   const beginGoogleSignIn = useCallback(() => {
     setGoogleError("");
@@ -253,6 +252,7 @@ export function HushFooter({ onLogin, onOpenLegal }: {
         <nav className="hush-footer-links" aria-label="Footer navigation">
           <a href="#explore">Explore</a>
           <a href="#about">About</a>
+          <a href="/install">Install on iPhone</a>
           <button type="button" onClick={onLogin}>Log in</button>
           <button type="button" onClick={() => onOpenLegal("terms")}>Terms</button>
           <button type="button" onClick={() => onOpenLegal("privacy")}>Privacy</button>

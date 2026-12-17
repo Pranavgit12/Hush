@@ -35,13 +35,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Hush journal flows", () => {
-  it("opens the campus feed with the temporary demo account", async () => {
-    const user = userEvent.setup();
+  it("shows the signup entry point on the public landing page", async () => {
     renderApp("/");
 
-    await user.click(await screen.findByRole("link", { name: /continue with demo account/i }));
-
-    expect(await screen.findByRole("heading", { name: "Campus conversations" })).toBeInTheDocument();
+    expect((await screen.findAllByRole("button", { name: /get started/i })).length).toBeGreaterThan(0);
   });
   it("shows a campus feed with working filters and reactions", async () => {
     const user = userEvent.setup();

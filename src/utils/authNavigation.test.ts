@@ -3,8 +3,8 @@ import { sanitizeReturnTo, spotlightReturnTo } from "./authNavigation";
 
 describe("authentication return destinations", () => {
   it("preserves a selected public-preview post", () => {
-    const destination = spotlightReturnTo("secret-crush");
-    expect(sanitizeReturnTo(destination)).toBe("/?focus=secret-crush#spotlight");
+    const destination = spotlightReturnTo("crush-confession");
+    expect(sanitizeReturnTo(destination)).toBe("/?focus=crush-confession#spotlight");
   });
 
   it("rejects external, unknown, and non-preview destinations", () => {

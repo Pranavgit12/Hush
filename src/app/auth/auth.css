@@ -1,0 +1,38 @@
+.next-auth-brand {
+  color: #f5f4f0;
+  font: 700 28px/1 ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -.08em;
+  text-decoration: none;
+}
+.next-auth-card h2 { margin: 8px 0 10px; }
+.next-auth-intro { color: var(--hush-muted, #9a9a9a); line-height: 1.55; margin-bottom: 22px; }
+.next-auth-form { gap: 16px; }
+.next-auth-success {
+  border: 1px solid rgba(121, 183, 147, .3);
+  border-radius: 12px;
+  color: #a7d3b2;
+  background: rgba(67, 125, 86, .12);
+  padding: 12px 14px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.next-auth-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.next-auth-links a, .next-auth-home { color: #c7c6c1; font-size: 13px; text-decoration: none; }
+.next-auth-links a:hover, .next-auth-home:hover { color: #fff; text-decoration: underline; }
+.next-auth-home { display: inline-block; margin-top: 24px; }
+.next-signout { position: fixed; z-index: 10000; top: 12px; right: 14px; }
+.next-signout button {
+  min-height: 40px;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 999px;
+  padding: 0 15px;
+  color: #f6f5f0;
+  background: rgba(18,19,18,.9);
+  font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+}
+.next-signout button:hover { background: #292b29; }
+.next-signout button:focus-visible { outline: 2px solid #9dc2a4; outline-offset: 3px; }
+@media (max-width: 640px) { .next-signout { top: 8px; right: 8px; } }
+
